@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Training.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Finalementems</a> &gt; <a href="index.source.html" class="el_package">com.htc.ems.model</a> &gt; <span class="el_source">Training.java</span></div><h1>Training.java</h1><pre class="source lang-java linenums">package com.htc.ems.model;
+
+import java.io.Serializable;
+import java.time.LocalDate;
+
+public class Training implements Serializable {
+    private static final long serialVersionUID = 1L;
+    private String id;
+    private String description;
+    private LocalDate startdate;
+    private LocalDate enddate;
+    private Employee requestor;
+    private Employee trainer;
+    private Skill skill;
+    
+    public Training(String id, String description, LocalDate startdate, LocalDate enddate, Employee requestor,
+            Employee trainer, Skill skill) {
+<span class="fc" id="L18">        super();</span>
+<span class="fc" id="L19">        this.id = id;</span>
+<span class="fc" id="L20">        this.description = description;</span>
+<span class="fc" id="L21">        this.startdate = startdate;</span>
+<span class="fc" id="L22">        this.enddate = enddate;</span>
+<span class="fc" id="L23">        this.requestor = requestor;</span>
+<span class="fc" id="L24">        this.trainer = trainer;</span>
+<span class="fc" id="L25">        this.skill = skill;</span>
+<span class="fc" id="L26">    }</span>
+    
+    public Training(String id, String description, LocalDate startdate, LocalDate enddate,String requestorId,
+            String trainerId,String skillId) {
+<span class="nc" id="L30">        super();</span>
+<span class="nc" id="L31">        this.id = id;</span>
+<span class="nc" id="L32">        this.description = description;</span>
+<span class="nc" id="L33">        this.startdate = startdate;</span>
+<span class="nc" id="L34">        this.enddate = enddate;</span>
+        
+<span class="nc" id="L36">    }</span>
+
+    public Training() {
+<span class="fc" id="L39">        super();</span>
+<span class="fc" id="L40">    }</span>
+    public String getId() {
+<span class="fc" id="L42">        return id;</span>
+    }
+    public void setId(String id) {
+<span class="fc" id="L45">        this.id = id;</span>
+<span class="fc" id="L46">    }</span>
+    public String getDescription() {
+<span class="fc" id="L48">        return description;</span>
+    }
+    public void setDescription(String description) {
+<span class="fc" id="L51">        this.description = description;</span>
+<span class="fc" id="L52">    }</span>
+    public LocalDate getStartdate() {
+<span class="fc" id="L54">        return startdate;</span>
+    }
+    public void setStartdate(LocalDate startdate) {
+<span class="fc" id="L57">        this.startdate = startdate;</span>
+<span class="fc" id="L58">    }</span>
+    public LocalDate getEnddate() {
+<span class="fc" id="L60">        return enddate;</span>
+    }
+    public void setEnddate(LocalDate enddate) {
+<span class="fc" id="L63">        this.enddate = enddate;</span>
+<span class="fc" id="L64">    }</span>
+    public Employee getRequestor() {
+<span class="fc" id="L66">        return requestor;</span>
+    }
+    public void setRequestor(Employee requestor) {
+<span class="fc" id="L69">        this.requestor = requestor;</span>
+<span class="fc" id="L70">    }</span>
+    public Employee getTrainer() {
+<span class="fc" id="L72">        return trainer;</span>
+    }
+    public void setTrainer(Employee trainer) {
+<span class="fc" id="L75">        this.trainer = trainer;</span>
+<span class="fc" id="L76">    }</span>
+    public Skill getSkill() {
+<span class="fc" id="L78">        return skill;</span>
+    }
+    public void setSkill(Skill skill) {
+<span class="fc" id="L81">        this.skill = skill;</span>
+<span class="fc" id="L82">    }</span>
+    @Override
+    public String toString() {
+<span class="fc" id="L85">        return &quot;Training [id=&quot; + id + &quot;, description=&quot; + description + &quot;, startdate=&quot; + startdate + &quot;, enddate=&quot;</span>
+                + enddate + &quot;, requestor=&quot; + requestor + &quot;, trainer=&quot; + trainer + &quot;, skill=&quot; + skill + &quot;]&quot;;
+    }
+    
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

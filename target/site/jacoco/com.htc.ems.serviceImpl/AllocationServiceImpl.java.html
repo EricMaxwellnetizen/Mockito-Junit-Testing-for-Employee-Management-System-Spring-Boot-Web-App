@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AllocationServiceImpl.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Finalementems</a> &gt; <a href="index.source.html" class="el_package">com.htc.ems.serviceImpl</a> &gt; <span class="el_source">AllocationServiceImpl.java</span></div><h1>AllocationServiceImpl.java</h1><pre class="source lang-java linenums">package com.htc.ems.serviceImpl;
+
+import java.util.List;
+import java.util.logging.Logger;
+
+import com.htc.ems.dao.Allocationdao;
+import com.htc.ems.daoimplementation.AllocationDaoImpl;
+import com.htc.ems.dto.AllocationInput;
+import com.htc.ems.dto.TrainingInput;
+import com.htc.ems.exceptions.AllocationNotFoundException;
+import com.htc.ems.model.Allocation;
+import com.htc.ems.model.Employee;
+import com.htc.ems.model.Skill;
+import com.htc.ems.model.Training;
+import com.htc.ems.service.AllocationService;
+import com.htc.ems.service.EmployeeService;
+import com.htc.ems.service.SkillService;
+import com.htc.ems.service.TrainingService;
+
+public class AllocationServiceImpl implements AllocationService {
+	
+<span class="fc" id="L22">	private static final Logger log = Logger.getLogger(AllocationServiceImpl.class.getName());</span>
+<span class="pc" id="L23">Allocationdao dao=new AllocationDaoImpl();</span>
+<span class="pc" id="L24">	EmployeeService empService=new EmployeeServiceImpl();</span>
+<span class="pc" id="L25">	SkillService skillService=new SkillServiceImpl();</span>
+<span class="pc" id="L26">	TrainingService trainingService=new TrainingServiceImpl();</span>
+	
+	public AllocationServiceImpl() {
+<span class="fc" id="L29">	super();</span>
+<span class="fc" id="L30">}</span>
+
+	public AllocationServiceImpl(Allocationdao dao) {
+<span class="nc" id="L33">	super();</span>
+<span class="nc" id="L34">	this.dao = dao;</span>
+<span class="nc" id="L35">}</span>
+	
+	@Override
+	public boolean createAllocation(AllocationInput allocation) {
+		// TODO Auto-generated method stub
+<span class="fc" id="L40">		Training training=trainingService.getTrainingById(allocation.getTrainingId());</span>
+<span class="fc" id="L41">		Employee employee=empService.getEmpById(allocation.getEmployeeId());</span>
+		
+<span class="fc" id="L43">		Allocation newAllocation = new Allocation();</span>
+<span class="fc" id="L44">		newAllocation.setId(allocation.getId());</span>
+<span class="fc" id="L45">		newAllocation.setTraining(training);</span>
+<span class="fc" id="L46">		newAllocation.setEmployee(employee);</span>
+<span class="fc" id="L47">		newAllocation.setScore(allocation.getScore());</span>
+<span class="fc" id="L48">		newAllocation.setRemark(allocation.getRemark());</span>
+<span class="fc" id="L49">		newAllocation.setStatus(allocation.getStatus());</span>
+		
+<span class="fc" id="L51">		return dao.addAllocation(newAllocation);</span>
+	}
+	@Override
+	public List&lt;Allocation&gt; getAllAllocations() {
+<span class="fc" id="L55">			return dao.getAllAllocations();</span>
+	}
+	
+	@Override
+	public Allocation getAllocationById(String allocId) {
+		try {
+<span class="fc" id="L61">			return dao.getAllocationById(allocId);</span>
+<span class="fc" id="L62">		} catch (AllocationNotFoundException e) {</span>
+			// TODO Auto-generated catch block
+<span class="fc" id="L64">			log.info(e.getMessage());</span>
+		}
+<span class="fc" id="L66">		return null;</span>
+	}
+	
+	@Override
+	public boolean updateAllocation(Allocation allocation) {
+		try {
+<span class="fc" id="L72">			return dao.updateAllocation(allocation);</span>
+<span class="fc" id="L73">		} catch (AllocationNotFoundException e) {</span>
+			// TODO Auto-generated catch block
+<span class="fc" id="L75">			log.info(e.getMessage());</span>
+		}
+<span class="fc" id="L77">		return false;</span>
+	}
+	
+	@Override
+	public boolean removeAllocation(String allocId) {
+		try {
+<span class="fc" id="L83">			return dao.removeAllocation(allocId);</span>
+<span class="fc" id="L84">		} catch (AllocationNotFoundException e) {</span>
+			// TODO Auto-generated catch block
+<span class="fc" id="L86">			log.info(e.getMessage());</span>
+		}
+<span class="fc" id="L88">		return false;</span>
+	}
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

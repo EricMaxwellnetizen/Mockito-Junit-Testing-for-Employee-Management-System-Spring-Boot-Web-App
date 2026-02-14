@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>TrainingInput.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Finalementems</a> &gt; <a href="index.source.html" class="el_package">com.htc.ems.dto</a> &gt; <span class="el_source">TrainingInput.java</span></div><h1>TrainingInput.java</h1><pre class="source lang-java linenums">package com.htc.ems.dto;
+
+import java.time.LocalDate;
+
+public class TrainingInput {
+
+	private String id;
+	private String Description;
+	private LocalDate startDate;
+	private LocalDate EndDate;
+	private String requestorId;
+	private String trainerId;
+	private String skillId;
+	
+
+	public TrainingInput() {
+<span class="nc" id="L17">		super();</span>
+<span class="nc" id="L18">	}</span>
+
+
+	public TrainingInput(String id, String description, LocalDate startDate, LocalDate endDate, String requestorId,
+			String trainerId, String skillId) {
+<span class="fc" id="L23">		super();</span>
+<span class="fc" id="L24">		this.id = id;</span>
+<span class="fc" id="L25">		this.Description = description;</span>
+<span class="fc" id="L26">		this.startDate = startDate;</span>
+<span class="fc" id="L27">		this.EndDate = endDate;</span>
+<span class="fc" id="L28">		this.requestorId = requestorId;</span>
+<span class="fc" id="L29">		this.trainerId = trainerId;</span>
+<span class="fc" id="L30">		this.skillId = skillId;</span>
+<span class="fc" id="L31">	}</span>
+
+
+	@Override
+	public String toString() {
+<span class="nc" id="L36">		return &quot;TrainingInput [id=&quot; + id + &quot;, Description=&quot; + Description + &quot;, startDate=&quot; + startDate + &quot;, EndDate=&quot;</span>
+				+ EndDate + &quot;, requestorId=&quot; + requestorId + &quot;, trainerId=&quot; + trainerId + &quot;, skillId=&quot; + skillId + &quot;]&quot;;
+	}
+
+
+	public String getId() {
+<span class="fc" id="L42">		return id;</span>
+	}
+
+
+	public void setId(String id) {
+<span class="nc" id="L47">		this.id = id;</span>
+<span class="nc" id="L48">	}</span>
+
+
+	public String getDescription() {
+<span class="fc" id="L52">		return Description;</span>
+	}
+
+
+	public void setDescription(String description) {
+<span class="nc" id="L57">		Description = description;</span>
+<span class="nc" id="L58">	}</span>
+
+
+	public LocalDate getStartDate() {
+<span class="fc" id="L62">		return startDate;</span>
+	}
+
+
+	public void setStartDate(LocalDate startDate) {
+<span class="nc" id="L67">		this.startDate = startDate;</span>
+<span class="nc" id="L68">	}</span>
+
+
+	public LocalDate getEndDate() {
+<span class="fc" id="L72">		return EndDate;</span>
+	}
+
+
+	public void setEndDate(LocalDate endDate) {
+<span class="nc" id="L77">		EndDate = endDate;</span>
+<span class="nc" id="L78">	}</span>
+
+
+	public String getRequestorId() {
+<span class="fc" id="L82">		return requestorId;</span>
+	}
+
+
+	public void setRequestorId(String requestorId) {
+<span class="nc" id="L87">		this.requestorId = requestorId;</span>
+<span class="nc" id="L88">	}</span>
+
+
+	public String getTrainerId() {
+<span class="fc" id="L92">		return trainerId;</span>
+	}
+
+
+	public void setTrainerId(String trainerId) {
+<span class="nc" id="L97">		this.trainerId = trainerId;</span>
+<span class="nc" id="L98">	}</span>
+
+
+	public String getSkillId() {
+<span class="fc" id="L102">		return skillId;</span>
+	}
+
+
+	public void setSkillId(String skillId) {
+<span class="nc" id="L107">		this.skillId = skillId;</span>
+<span class="nc" id="L108">	}</span>
+
+
+
+
+	
+	
+	
+	
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

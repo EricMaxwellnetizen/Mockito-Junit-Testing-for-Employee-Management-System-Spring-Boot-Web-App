@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>TrainingDaoImpl.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Finalementems</a> &gt; <a href="index.source.html" class="el_package">com.htc.ems.daoimplementation</a> &gt; <span class="el_source">TrainingDaoImpl.java</span></div><h1>TrainingDaoImpl.java</h1><pre class="source lang-java linenums">package com.htc.ems.daoimplementation;
+
+import java.sql.Connection;
+import java.sql.Date;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+
+import com.htc.ems.dao.Employeedao;
+import com.htc.ems.dao.Skilldao;
+import com.htc.ems.dao.Trainingdao;
+import com.htc.ems.exceptions.TrainingNotFoundException;
+import com.htc.ems.model.Employee;
+import com.htc.ems.model.Skill;
+import com.htc.ems.model.Training;
+import com.htc.ems.util.DBConstants;
+import com.htc.ems.util.DButil;
+
+<span class="fc" id="L21">public class TrainingDaoImpl implements Trainingdao {</span>
+<span class="fc" id="L22">    Employeedao empDAO = new EmployeeDaoImpl();</span>
+<span class="fc" id="L23">    Skilldao skillDAO = new SkillDaoImpl();</span>
+
+    @Override
+    public List&lt;Training&gt; fetchAllTraining() {
+<span class="nc" id="L27">        List&lt;Training&gt; trainingList = new ArrayList&lt;&gt;();</span>
+
+<span class="nc" id="L29">        try (Connection con = DButil.getConnection();</span>
+<span class="nc" id="L30">             PreparedStatement ps = con.prepareStatement(DBConstants.GETALLTRAININGSQUERY);</span>
+<span class="nc" id="L31">             ResultSet rs = ps.executeQuery()) {</span>
+
+<span class="nc bnc" id="L33" title="All 2 branches missed.">            while (rs.next()) {</span>
+<span class="nc" id="L34">                String id = rs.getString(&quot;training_id&quot;);</span>
+<span class="nc" id="L35">                String description = rs.getString(&quot;description&quot;);</span>
+<span class="nc" id="L36">                LocalDate startDate = rs.getDate(&quot;start_date&quot;).toLocalDate();</span>
+<span class="nc" id="L37">                LocalDate endDate = rs.getDate(&quot;end_date&quot;).toLocalDate();</span>
+<span class="nc" id="L38">                Employee requestor = empDAO.fetchEmpById(rs.getString(&quot;requestor_id&quot;));</span>
+<span class="nc" id="L39">                Employee trainer   = empDAO.fetchEmpById(rs.getString(&quot;trainer&quot;));</span>
+<span class="nc" id="L40">                Skill skill        = skillDAO.fetchSkillById(rs.getString(&quot;skill&quot;));</span>
+
+               
+<span class="nc" id="L43">                Training newTraining = new Training(id, description, startDate, endDate, requestor, trainer, skill);</span>
+<span class="nc" id="L44">                trainingList.add(newTraining);</span>
+                
+<span class="nc" id="L46">            }</span>
+<span class="nc" id="L47">            return trainingList;</span>
+
+<span class="nc" id="L49">        } catch (Exception e) {</span>
+<span class="nc" id="L50">            System.out.println(e.getMessage());</span>
+        }
+<span class="nc" id="L52">        return trainingList;</span>
+        
+    }
+
+    @Override
+    public boolean addTraining(Training training) {
+<span class="nc" id="L58">        try (Connection con = DButil.getConnection();</span>
+<span class="nc" id="L59">             PreparedStatement ps = con.prepareStatement(DBConstants.CREATETRAININGQUERY)) {</span>
+
+<span class="nc" id="L61">            ps.setString(1, training.getId());</span>
+<span class="nc" id="L62">            ps.setString(2, training.getDescription());</span>
+<span class="nc" id="L63">            ps.setDate(3, Date.valueOf(training.getStartdate()));</span>
+<span class="nc" id="L64">            ps.setDate(4, Date.valueOf(training.getEnddate()));</span>
+<span class="nc" id="L65">            ps.setString(5, training.getRequestor().getId());</span>
+<span class="nc" id="L66">            ps.setString(6, training.getTrainer().getId());</span>
+<span class="nc" id="L67">            ps.setString(7, training.getSkill().getId());</span>
+
+<span class="nc" id="L69">            ps.executeUpdate();</span>
+<span class="nc" id="L70">            return true;</span>
+
+<span class="nc" id="L72">        } catch (Exception e) {</span>
+<span class="nc" id="L73">            System.out.println(e.getMessage());</span>
+        }
+
+<span class="nc" id="L76">        return false;</span>
+    }
+
+    @Override
+    public boolean removeTraining(String id) throws TrainingNotFoundException {
+<span class="nc" id="L81">        try (Connection con = DButil.getConnection();</span>
+<span class="nc" id="L82">             PreparedStatement ps = con.prepareStatement(DBConstants.DELETETRAININGQUERY)) {</span>
+
+<span class="nc" id="L84">            ps.setString(1, id);</span>
+<span class="nc" id="L85">            int deleted = ps.executeUpdate();</span>
+<span class="nc bnc" id="L86" title="All 2 branches missed.">            return deleted &gt; 0;</span>
+
+<span class="nc" id="L88">        } catch (Exception e) {</span>
+<span class="nc" id="L89">            e.printStackTrace();</span>
+        }
+
+<span class="nc" id="L92">        return false;</span>
+    } 
+    
+    @Override
+    public boolean updateTraining(Training training) throws TrainingNotFoundException {
+<span class="nc" id="L97">        try (Connection con = DButil.getConnection();</span>
+<span class="nc" id="L98">             PreparedStatement ps = con.prepareStatement(DBConstants.UPDATETRAININGQUERY)) {</span>
+
+<span class="nc" id="L100">            ps.setString(1, training.getDescription());</span>
+<span class="nc" id="L101">            ps.setDate(2, Date.valueOf(training.getStartdate()));</span>
+<span class="nc" id="L102">            ps.setDate(3, Date.valueOf(training.getEnddate()));</span>
+<span class="nc" id="L103">            ps.setString(4, training.getRequestor().getId());</span>
+<span class="nc" id="L104">            ps.setString(5, training.getTrainer().getId());</span>
+<span class="nc" id="L105">            ps.setString(6, training.getSkill().getId());</span>
+<span class="nc" id="L106">            ps.setString(7, training.getId());</span>
+
+
+<span class="nc" id="L109">            int updated = ps.executeUpdate();</span>
+<span class="nc bnc" id="L110" title="All 2 branches missed.">            return updated &gt; 0;</span>
+
+<span class="nc" id="L112">        } catch (Exception e) {</span>
+<span class="nc" id="L113">            e.printStackTrace();</span>
+        }
+
+<span class="nc" id="L116">        return false;</span>
+    }
+
+    @Override
+    public Training fetchTrainingById(String trainingId) throws TrainingNotFoundException{
+<span class="nc" id="L121">        Training newTraining = null;</span>
+<span class="nc" id="L122">        try (Connection con = DButil.getConnection();</span>
+<span class="nc" id="L123">             PreparedStatement ps = con.prepareStatement(DBConstants.GET_TRAINING_BY_ID)) {</span>
+
+<span class="nc" id="L125">            ps.setString(1, trainingId);</span>
+<span class="nc" id="L126">            ResultSet rs = ps.executeQuery();</span>
+
+<span class="nc bnc" id="L128" title="All 2 branches missed.">            if (rs.next()) {</span>
+<span class="nc" id="L129">                String trainerId = rs.getString(&quot;trainer&quot;);</span>
+<span class="nc" id="L130">                Employee trainer = empDAO.fetchEmpById(trainerId);</span>
+<span class="nc" id="L131">                Skill skill = skillDAO.fetchSkillById(rs.getString(&quot;skill&quot;));</span>
+
+<span class="nc" id="L133">                String id = rs.getString(&quot;training_id&quot;);</span>
+<span class="nc" id="L134">                String description = rs.getString(&quot;description&quot;);</span>
+<span class="nc" id="L135">                LocalDate startDate = rs.getDate(&quot;start_date&quot;).toLocalDate();</span>
+<span class="nc" id="L136">                LocalDate endDate = rs.getDate(&quot;end_date&quot;).toLocalDate();</span>
+<span class="nc" id="L137">                String reqId = rs.getString(&quot;requestor_id&quot;);</span>
+<span class="nc" id="L138">                String trainerid = rs.getString(&quot;trainer&quot;);</span>
+<span class="nc" id="L139">                String skillId = rs.getString(&quot;skill&quot;);</span>
+
+<span class="nc" id="L141">                Employee requestor = empDAO.fetchEmpById(rs.getString(&quot;requestor_id&quot;));</span>
+<span class="nc" id="L142">                Employee trainer1   = empDAO.fetchEmpById(rs.getString(&quot;trainer&quot;));</span>
+<span class="nc" id="L143">                Skill skill1        = skillDAO.fetchSkillById(rs.getString(&quot;skill&quot;));</span>
+
+<span class="nc" id="L145">                return new Training(id, description, startDate, endDate, requestor, trainer1, skill1);</span>
+
+            }
+<span class="nc" id="L148">            return newTraining;</span>
+
+<span class="nc bnc" id="L150" title="All 4 branches missed.">        } catch (Exception e) {</span>
+<span class="nc" id="L151">            e.printStackTrace();</span>
+        }
+<span class="nc" id="L153">        return newTraining;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

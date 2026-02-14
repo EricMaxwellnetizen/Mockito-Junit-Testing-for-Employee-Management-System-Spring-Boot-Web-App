@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AllocationDaoImpl.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Finalementems</a> &gt; <a href="index.source.html" class="el_package">com.htc.ems.daoimplementation</a> &gt; <span class="el_source">AllocationDaoImpl.java</span></div><h1>AllocationDaoImpl.java</h1><pre class="source lang-java linenums">package com.htc.ems.daoimplementation;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.logging.Logger;
+
+import com.htc.ems.dao.Allocationdao;
+import com.htc.ems.dao.Employeedao;
+import com.htc.ems.dao.Trainingdao;
+import com.htc.ems.exceptions.AllocationNotFoundException;
+import com.htc.ems.exceptions.EmployeeNotFoundException;
+import com.htc.ems.model.Allocation;
+import com.htc.ems.model.Employee;
+import com.htc.ems.model.Training;
+import com.htc.ems.util.DBConstants;
+import com.htc.ems.util.DButil;
+
+<span class="fc" id="L21">public class AllocationDaoImpl implements Allocationdao {</span>
+<span class="fc" id="L22">    private static final Logger log = Logger.getLogger(AllocationDaoImpl.class.getName());</span>
+<span class="fc" id="L23">    Employeedao empDAO = new EmployeeDaoImpl();</span>
+<span class="fc" id="L24">    Trainingdao trainingDAO = new TrainingDaoImpl();</span>
+
+    @Override
+    public boolean addAllocation(Allocation allocation){
+<span class="nc" id="L28">        try (Connection con = DButil.getConnection();</span>
+<span class="nc" id="L29">             PreparedStatement ps = con.prepareStatement(DBConstants.CREATEALLOCATIONQUERY)) {</span>
+
+<span class="nc" id="L31">            ps.setString(1, allocation.getId());</span>
+<span class="nc" id="L32">            ps.setString(2, allocation.getTraining().getId());</span>
+<span class="nc" id="L33">            ps.setString(3, allocation.getEmployee().getId());</span>
+<span class="nc" id="L34">            ps.setString(4, allocation.getStatus());</span>
+<span class="nc" id="L35">            ps.setDouble(5, allocation.getScore());</span>
+<span class="nc" id="L36">            ps.setString(6, allocation.getRemark());</span>
+
+<span class="nc" id="L38">            ps.executeUpdate();</span>
+<span class="nc" id="L39">            return true;</span>
+<span class="nc" id="L40">        } catch (Exception e) {</span>
+<span class="nc" id="L41">            log.severe(&quot;Error adding allocation: &quot; + e.getMessage());</span>
+        }
+<span class="nc" id="L43">        return false;</span>
+    }
+    
+    
+
+    @Override
+    public List&lt;Allocation&gt; getAllAllocations() {
+<span class="nc" id="L50">        List&lt;Allocation&gt; list = new ArrayList&lt;&gt;();</span>
+<span class="nc" id="L51">        try (Connection con = DButil.getConnection();</span>
+<span class="nc" id="L52">             PreparedStatement ps = con.prepareStatement(DBConstants.GETALLALLOCATIONSQUERY);</span>
+<span class="nc" id="L53">             ResultSet rs = ps.executeQuery()) {</span>
+
+<span class="nc bnc" id="L55" title="All 2 branches missed.">            while (rs.next()) {</span>
+<span class="nc" id="L56">                Training training = trainingDAO.fetchTrainingById(rs.getString(&quot;training&quot;));</span>
+<span class="nc" id="L57">                Employee emp = empDAO.fetchEmpById(rs.getString(&quot;employee&quot;));</span>
+
+<span class="nc" id="L59">                Allocation allocation = new Allocation(</span>
+<span class="nc" id="L60">                        rs.getString(&quot;allocation_id&quot;),</span>
+                        training,
+                        emp,
+<span class="nc" id="L63">                        rs.getString(&quot;status&quot;),</span>
+<span class="nc" id="L64">                        rs.getInt(&quot;score&quot;),</span>
+<span class="nc" id="L65">                        rs.getString(&quot;remark&quot;)</span>
+                );
+
+<span class="nc" id="L68">                list.add(allocation);</span>
+                
+<span class="nc" id="L70">            }</span>
+<span class="nc" id="L71">            return list;</span>
+<span class="nc" id="L72">        } catch (Exception e) {</span>
+<span class="nc" id="L73">            log.severe(&quot;Error fetching allocations: &quot; + e.getMessage());</span>
+        }
+<span class="nc" id="L75">		return list;</span>
+        
+    }
+
+    @Override
+    public Allocation getAllocationById(String allocId) throws AllocationNotFoundException {
+<span class="nc" id="L81">        try (Connection con = DButil.getConnection();</span>
+<span class="nc" id="L82">             PreparedStatement ps = con.prepareStatement(DBConstants.GET_AllOCATION_BY_ID)) {</span>
+
+<span class="nc" id="L84">            ps.setString(1, allocId);</span>
+<span class="nc" id="L85">            ResultSet rs = ps.executeQuery();</span>
+<span class="nc bnc" id="L86" title="All 2 branches missed.">                if (rs.next()) {</span>
+<span class="nc" id="L87">                    Training training = trainingDAO.fetchTrainingById(rs.getString(&quot;training&quot;));</span>
+<span class="nc" id="L88">                    Employee emp = empDAO.fetchEmpById(rs.getString(&quot;employee&quot;));</span>
+
+<span class="nc" id="L90">                    return new Allocation(</span>
+<span class="nc" id="L91">                            rs.getString(&quot;allocation_id&quot;),</span>
+                            training,
+                            emp,
+<span class="nc" id="L94">                            rs.getString(&quot;status&quot;),</span>
+<span class="nc" id="L95">                            rs.getInt(&quot;score&quot;),</span>
+<span class="nc" id="L96">                            rs.getString(&quot;remark&quot;)</span>
+                    );
+                
+            }
+
+<span class="nc bnc" id="L101" title="All 4 branches missed.">        } catch (Exception e) {</span>
+<span class="nc" id="L102">            log.severe(&quot;Error fetching allocation by ID: &quot; + e.getMessage());</span>
+<span class="nc" id="L103">        }</span>
+<span class="nc" id="L104">        return null;</span>
+    }
+
+    @Override
+    public boolean updateAllocation(Allocation allocation) throws AllocationNotFoundException {
+<span class="nc" id="L109">        try (Connection con = DButil.getConnection();</span>
+<span class="nc" id="L110">             PreparedStatement ps = con.prepareStatement(DBConstants.UPDATEALLOCATIONQUERY)) {</span>
+
+<span class="nc" id="L112">            ps.setString(1, allocation.getTraining().getId());</span>
+<span class="nc" id="L113">            ps.setString(2, allocation.getEmployee().getId());</span>
+<span class="nc" id="L114">            ps.setString(3, allocation.getStatus());</span>
+<span class="nc" id="L115">            ps.setDouble(4, allocation.getScore());</span>
+<span class="nc" id="L116">            ps.setString(5, allocation.getRemark());</span>
+<span class="nc" id="L117">            ps.setString(6, allocation.getId());</span>
+
+<span class="nc" id="L119">            ps.executeUpdate();</span>
+<span class="nc" id="L120">            return true;</span>
+
+<span class="nc" id="L122">        } catch (Exception e) {</span>
+<span class="nc" id="L123">            log.severe(&quot;Error updating allocation: &quot; + e.getMessage());</span>
+        }
+<span class="nc" id="L125">        return false;</span>
+    }
+
+    @Override
+    public boolean removeAllocation(String allocId) throws AllocationNotFoundException{
+<span class="nc" id="L130">        try (Connection con = DButil.getConnection();</span>
+<span class="nc" id="L131">        		PreparedStatement ps =</span>
+<span class="nc" id="L132">        			    con.prepareStatement(DBConstants.DELETEALLOCATIONQUERY);</span>
+) {
+
+<span class="nc" id="L135">            ps.setString(1, allocId);</span>
+<span class="nc" id="L136">            int rows = ps.executeUpdate();</span>
+<span class="nc bnc" id="L137" title="All 2 branches missed.">            return rows &gt; 0;</span>
+
+<span class="nc" id="L139">        } catch (Exception e) {</span>
+<span class="nc" id="L140">            log.severe(&quot;Error deleting allocation: &quot; + e.getMessage());</span>
+        }
+<span class="nc" id="L142">        return false;</span>
+    }
+
+	
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

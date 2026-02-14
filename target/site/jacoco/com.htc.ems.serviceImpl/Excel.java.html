@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Excel.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Finalementems</a> &gt; <a href="index.source.html" class="el_package">com.htc.ems.serviceImpl</a> &gt; <span class="el_source">Excel.java</span></div><h1>Excel.java</h1><pre class="source lang-java linenums">package com.htc.ems.serviceImpl;
+import java.io.FileOutputStream;
+import java.time.LocalDate;
+import java.time.Month;
+import java.util.List;
+import java.util.stream.Collectors;
+
+import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.ss.usermodel.Workbook;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+
+import com.htc.ems.dao.Allocationdao;
+import com.htc.ems.daoimplementation.AllocationDaoImpl;
+import com.htc.ems.model.Allocation;
+import com.htc.ems.model.Skill;
+
+<span class="nc" id="L18">public class Excel {</span>
+    
+    public static void writeCompletedTrainings(Month month, int year) {
+
+<span class="nc" id="L22">        Allocationdao allocationDAO = new AllocationDaoImpl();</span>
+<span class="nc" id="L23">        writeCompletedTrainings(month, year, allocationDAO);</span>
+<span class="nc" id="L24">    }</span>
+
+    public static void writeCompletedTrainings(Month month, int year, Allocationdao allocationDAO) {
+
+<span class="fc" id="L28">        try (Workbook wb = new XSSFWorkbook()) {</span>
+
+<span class="fc" id="L30">            Sheet sheet = wb.createSheet(&quot;Completed Trainings&quot;);</span>
+
+<span class="fc" id="L32">            Row header = sheet.createRow(0);</span>
+<span class="fc" id="L33">            header.createCell(0).setCellValue(&quot;Training ID&quot;);</span>
+<span class="fc" id="L34">            header.createCell(1).setCellValue(&quot;Training Description&quot;);</span>
+<span class="fc" id="L35">            header.createCell(2).setCellValue(&quot;Employee ID&quot;);</span>
+<span class="fc" id="L36">            header.createCell(3).setCellValue(&quot;Employee Name&quot;);</span>
+<span class="fc" id="L37">            header.createCell(4).setCellValue(&quot;Score&quot;);</span>
+<span class="fc" id="L38">            header.createCell(5).setCellValue(&quot;Status&quot;);</span>
+<span class="fc" id="L39">            header.createCell(6).setCellValue(&quot;Start Date&quot;);</span>
+<span class="fc" id="L40">            header.createCell(7).setCellValue(&quot;End Date&quot;);</span>
+<span class="fc" id="L41">            header.createCell(8).setCellValue(&quot;Requestor ID&quot;);</span>
+<span class="fc" id="L42">            header.createCell(9).setCellValue(&quot;Requestor Name&quot;);</span>
+<span class="fc" id="L43">            header.createCell(10).setCellValue(&quot;Trainer ID&quot;);</span>
+<span class="fc" id="L44">            header.createCell(11).setCellValue(&quot;Trainer Name&quot;);</span>
+<span class="fc" id="L45">            header.createCell(12).setCellValue(&quot;Skill&quot;);</span>
+
+<span class="fc" id="L47">            int rowNum = 1;</span>
+
+<span class="fc" id="L49">            List&lt;Allocation&gt; completedTrainings =</span>
+<span class="fc" id="L50">                allocationDAO.getAllAllocations()</span>
+<span class="fc" id="L51">                    .stream()</span>
+<span class="fc" id="L52">                    .filter(a -&gt; &quot;Completed&quot;.equalsIgnoreCase(a.getStatus()))</span>
+<span class="fc" id="L53">                    .filter(a -&gt;</span>
+<span class="pc bpc" id="L54" title="1 of 2 branches missed.">                        a.getTraining().getStartdate().getMonth() == month &amp;&amp;</span>
+<span class="pc bpc" id="L55" title="1 of 2 branches missed.">                        a.getTraining().getStartdate().getYear() == year</span>
+                    )
+<span class="fc" id="L57">                    .collect(Collectors.toList());</span>
+
+<span class="fc bfc" id="L59" title="All 2 branches covered.">            for (Allocation a : completedTrainings) {</span>
+<span class="fc" id="L60">                Row row = sheet.createRow(rowNum++);</span>
+
+<span class="fc" id="L62">                row.createCell(0).setCellValue(safeString(a.getTraining().getId()));</span>
+<span class="fc" id="L63">                row.createCell(1).setCellValue(safeString(a.getTraining().getDescription()));</span>
+<span class="fc" id="L64">                row.createCell(2).setCellValue(safeString(a.getEmployee().getId()));</span>
+<span class="fc" id="L65">                row.createCell(3).setCellValue(safeString(a.getEmployee().getName()));</span>
+<span class="fc" id="L66">                row.createCell(4).setCellValue(a.getScore());</span>
+<span class="fc" id="L67">                row.createCell(5).setCellValue(safeString(a.getStatus()));</span>
+
+<span class="fc" id="L69">                LocalDate sd = a.getTraining().getStartdate();</span>
+<span class="fc" id="L70">                LocalDate ed = a.getTraining().getEnddate();</span>
+<span class="pc bpc" id="L71" title="1 of 2 branches missed.">                row.createCell(6).setCellValue(sd != null ? sd.toString() : &quot;&quot;);</span>
+<span class="pc bpc" id="L72" title="1 of 2 branches missed.">                row.createCell(7).setCellValue(ed != null ? ed.toString() : &quot;&quot;);</span>
+
+<span class="pc bpc" id="L74" title="1 of 2 branches missed.">                row.createCell(8).setCellValue(safeString(a.getTraining().getRequestor() != null ? a.getTraining().getRequestor().getId() : &quot;&quot;));</span>
+<span class="pc bpc" id="L75" title="1 of 2 branches missed.">                row.createCell(9).setCellValue(safeString(a.getTraining().getRequestor() != null ? a.getTraining().getRequestor().getName() : &quot;&quot;));</span>
+<span class="pc bpc" id="L76" title="1 of 2 branches missed.">                row.createCell(10).setCellValue(safeString(a.getTraining().getTrainer() != null ? a.getTraining().getTrainer().getId() : &quot;&quot;));</span>
+<span class="pc bpc" id="L77" title="1 of 2 branches missed.">                row.createCell(11).setCellValue(safeString(a.getTraining().getTrainer() != null ? a.getTraining().getTrainer().getName() : &quot;&quot;));</span>
+<span class="pc bpc" id="L78" title="1 of 2 branches missed.">                row.createCell(12).setCellValue(safeString(a.getTraining().getSkill() != null ? a.getTraining().getSkill().getDescription() : &quot;&quot;));</span>
+<span class="fc" id="L79">            }</span>
+
+<span class="fc" id="L81">            try (FileOutputStream fos = new FileOutputStream(&quot;CompletedTrainings.xlsx&quot;)) {</span>
+<span class="fc" id="L82">                wb.write(fos);</span>
+            }
+
+<span class="fc" id="L85">            System.out.println(&quot;Excel created successfully&quot;);</span>
+
+<span class="nc" id="L87">        } catch (Exception e) {</span>
+<span class="nc" id="L88">            System.out.println(e.getMessage());</span>
+<span class="fc" id="L89">        }</span>
+<span class="fc" id="L90">    }</span>
+    
+    
+    public static void writeCompletedTrainings(List&lt;Skill&gt; ski) {
+
+<span class="fc" id="L95">        try (Workbook wb = new XSSFWorkbook()) {</span>
+
+<span class="fc" id="L97">            Sheet sheet = wb.createSheet(&quot;Skill sheet 1&quot;);</span>
+
+<span class="fc" id="L99">            Row header = sheet.createRow(0);</span>
+<span class="fc" id="L100">            header.createCell(0).setCellValue(&quot;ID&quot;);</span>
+<span class="fc" id="L101">            header.createCell(1).setCellValue(&quot;Description&quot;);</span>
+
+<span class="fc" id="L103">            int rowNum = 1;</span>
+
+<span class="fc bfc" id="L105" title="All 2 branches covered.">            for (Skill a : ski) {</span>
+<span class="fc" id="L106">                Row row = sheet.createRow(rowNum++);</span>
+
+<span class="fc" id="L108">                row.createCell(0).setCellValue(safeString(a.getId()));</span>
+<span class="fc" id="L109">                row.createCell(1).setCellValue(safeString(a.getDescription()));</span>
+<span class="fc" id="L110">            }</span>
+
+<span class="fc" id="L112">            try (FileOutputStream fos = new FileOutputStream(&quot;Skills.xlsx&quot;)) {</span>
+<span class="fc" id="L113">                wb.write(fos);</span>
+            }
+
+<span class="fc" id="L116">            System.out.println(&quot;Excel created successfully&quot;);</span>
+
+<span class="nc" id="L118">        } catch (Exception e) {</span>
+<span class="nc" id="L119">            System.out.println(e.getMessage());</span>
+<span class="fc" id="L120">        }</span>
+<span class="fc" id="L121">    }</span>
+    
+    private static String safeString(String s) {
+<span class="fc bfc" id="L124" title="All 2 branches covered.">        return s == null ? &quot;&quot; : s;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

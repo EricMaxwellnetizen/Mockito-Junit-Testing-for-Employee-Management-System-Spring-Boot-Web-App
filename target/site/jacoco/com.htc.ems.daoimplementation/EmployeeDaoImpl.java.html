@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>EmployeeDaoImpl.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Finalementems</a> &gt; <a href="index.source.html" class="el_package">com.htc.ems.daoimplementation</a> &gt; <span class="el_source">EmployeeDaoImpl.java</span></div><h1>EmployeeDaoImpl.java</h1><pre class="source lang-java linenums">package com.htc.ems.daoimplementation;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.logging.Logger;
+
+import com.htc.ems.dao.Employeedao;
+import com.htc.ems.dao.Skilldao;
+import com.htc.ems.exceptions.EmployeeNotFoundException;
+import com.htc.ems.model.Employee;
+import com.htc.ems.model.Skill;
+import com.htc.ems.util.DBConstants;
+import com.htc.ems.util.DButil;
+
+
+
+
+<span class="fc" id="L22">public class EmployeeDaoImpl implements Employeedao {</span>
+<span class="fc" id="L23">    Skilldao skillDao=new SkillDaoImpl() ;</span>
+<span class="fc" id="L24">    EmpSkillsDao empskill = new EmpSkillsDao();</span>
+
+<span class="fc" id="L26">      private static final Logger log = Logger.getLogger(SkillDaoImpl.class.getName());</span>
+      
+      @Override
+    public List&lt;Employee&gt; fetchAllEmployee() {
+    
+<span class="nc" id="L31">            List&lt;Employee&gt; employees = new ArrayList&lt;Employee&gt;();</span>
+<span class="nc" id="L32">            try (Connection con = DButil.getConnection();</span>
+<span class="nc" id="L33">                 PreparedStatement ps = con.prepareStatement(DBConstants.GETALLEMPSQUERY);</span>
+<span class="nc" id="L34">                 ResultSet rs = ps.executeQuery()) {</span>
+
+<span class="nc bnc" id="L36" title="All 2 branches missed.">                while (rs.next()) {    </span>
+               
+<span class="nc" id="L38">                    Employee employee=new Employee(</span>
+<span class="nc" id="L39">                        rs.getString(&quot;emp_id&quot;),</span>
+<span class="nc" id="L40">                        rs.getString(&quot;emp_name&quot;),</span>
+<span class="nc" id="L41">                        rs.getDate(&quot;emp_doj&quot;).toLocalDate(),</span>
+<span class="nc" id="L42">                        rs.getString(&quot;emp_designation&quot;),</span>
+<span class="nc" id="L43">                        rs.getString(&quot;emp_department&quot;)</span>
+                    );
+<span class="nc" id="L45">                    List&lt;Skill&gt; skills = empskill.fetchSkillsByEmployeeId(employee.getId());</span>
+<span class="nc" id="L46">                   employee.setSkills(skills);</span>
+
+<span class="nc" id="L48">                    employees.add(employee);</span>
+                  
+                  
+<span class="nc" id="L51">                }</span>
+
+<span class="nc" id="L53">            } catch (Exception e) {</span>
+<span class="nc" id="L54">                log.info(&quot;Error fetching all Employees: &quot; + e.getMessage());</span>
+<span class="nc" id="L55">            }</span>
+
+<span class="nc" id="L57">            return employees;</span>
+        
+    }
+      
+      @Override
+    public Employee fetchEmpById(String id) throws EmployeeNotFoundException{
+        
+<span class="nc" id="L64">        Employee employee=null;</span>
+<span class="nc" id="L65">        try (Connection con = DButil.getConnection();</span>
+<span class="nc" id="L66">             PreparedStatement ps = con.prepareStatement(DBConstants.GET_EMP_ID)) {</span>
+<span class="nc" id="L67">            ps.setString(1, id);</span>
+<span class="nc" id="L68">            try (ResultSet rs = ps.executeQuery()) {</span>
+<span class="nc bnc" id="L69" title="All 2 branches missed.">                if (rs.next()) {</span>
+<span class="nc" id="L70">                    employee=new Employee(</span>
+<span class="nc" id="L71">                            rs.getString(&quot;emp_id&quot;),</span>
+<span class="nc" id="L72">                            rs.getString(&quot;emp_name&quot;),</span>
+<span class="nc" id="L73">                            rs.getDate(&quot;emp_doj&quot;).toLocalDate(),</span>
+<span class="nc" id="L74">                            rs.getString(&quot;emp_designation&quot;),</span>
+<span class="nc" id="L75">                            rs.getString(&quot;emp_department&quot;)</span>
+                    );
+<span class="nc" id="L77">                    List&lt;Skill&gt; skills = empskill.fetchSkillsByEmployeeId(employee.getId());</span>
+<span class="nc" id="L78">                    employee.setSkills(skills);</span>
+                }
+            }
+<span class="nc" id="L81">        } catch (Exception e) {</span>
+<span class="nc" id="L82">            log.info(&quot;Error fetching employee by ID: &quot; + e.getMessage());</span>
+<span class="nc" id="L83">        }</span>
+<span class="nc" id="L84">        return employee;</span>
+        
+    }
+      @Override
+    public boolean addEmployee(Employee employee) {
+<span class="nc" id="L89">        try (Connection con = DButil.getConnection();</span>
+<span class="nc" id="L90">             PreparedStatement ps = con.prepareStatement(DBConstants.CREATEEMPQUERY)) {</span>
+
+<span class="nc" id="L92">            ps.setString(1, employee.getId());</span>
+<span class="nc" id="L93">            ps.setString(2, employee.getName());</span>
+<span class="nc" id="L94">            ps.setDate(3, java.sql.Date.valueOf(employee.getDoj()));</span>
+<span class="nc" id="L95">            ps.setString(4, employee.getDesignation());</span>
+<span class="nc" id="L96">            ps.setString(5, employee.getDepartment());</span>
+
+<span class="nc" id="L98">            int rows = ps.executeUpdate();</span>
+<span class="nc bnc" id="L99" title="All 2 branches missed.">            if (rows &gt; 0) {</span>
+<span class="nc" id="L100">                log.info(&quot;Employee added: &quot; + employee.getName());</span>
+
+<span class="nc bnc" id="L102" title="All 2 branches missed.">                if (employee.getSkills() != null) {</span>
+<span class="nc bnc" id="L103" title="All 2 branches missed.">                    for (Skill skill : employee.getSkills()) {</span>
+<span class="nc" id="L104">                        skillDao.addSkillToEmployee(employee.getId(), skill.getId());</span>
+<span class="nc" id="L105">                    }</span>
+                }
+<span class="nc" id="L107">                return true;</span>
+            }
+
+<span class="nc bnc" id="L110" title="All 4 branches missed.">        } catch (Exception e) {</span>
+<span class="nc" id="L111">            log.info(&quot;Error adding employee: &quot; + e.getMessage());</span>
+<span class="nc" id="L112">        }</span>
+
+<span class="nc" id="L114">        return false;</span>
+    }
+
+      @Override
+    public boolean removeEmployee(String id) throws EmployeeNotFoundException{
+<span class="nc" id="L119">        try (Connection con = DButil.getConnection();</span>
+<span class="nc" id="L120">             PreparedStatement ps = con.prepareStatement(DBConstants.DELETEQUERY)) {</span>
+<span class="nc" id="L121">            ps.setString(1, id);</span>
+<span class="nc" id="L122">            int rows = ps.executeUpdate();</span>
+<span class="nc bnc" id="L123" title="All 2 branches missed.">            return rows &gt; 0;</span>
+<span class="nc" id="L124">        } catch (SQLException e) {</span>
+<span class="nc" id="L125">            log.info(e.getMessage());</span>
+        }
+<span class="nc" id="L127">        return false;</span>
+    }
+    
+      @Override
+    public boolean updateEmployee(Employee employee) throws EmployeeNotFoundException{
+<span class="nc" id="L132">        try (Connection con = DButil.getConnection();</span>
+<span class="nc" id="L133">             PreparedStatement ps = con.prepareStatement(DBConstants.UPDATEEMPQUERY)) {</span>
+
+<span class="nc" id="L135">            ps.setString(1, employee.getName());</span>
+<span class="nc" id="L136">            ps.setDate(2, java.sql.Date.valueOf(employee.getDoj()));</span>
+<span class="nc" id="L137">            ps.setString(3,employee.getDesignation());</span>
+<span class="nc" id="L138">            ps.setString(4,employee.getDepartment());</span>
+<span class="nc" id="L139">            ps.setString(5, employee.getId());</span>
+            
+
+<span class="nc" id="L142">            int rows = ps.executeUpdate();</span>
+<span class="nc bnc" id="L143" title="All 2 branches missed.">            if (rows &gt; 0) {</span>
+<span class="nc" id="L144">                log.info(&quot;Employee updated: &quot; + employee.getName());</span>
+                // only update skills if main update succeeded
+<span class="nc" id="L146">                skillDao.removeSkillsByEmployeeId(employee.getId());</span>
+<span class="nc bnc" id="L147" title="All 2 branches missed.">                if (employee.getSkills() != null) {</span>
+<span class="nc bnc" id="L148" title="All 2 branches missed.">                    for (Skill skill : employee.getSkills()) {</span>
+<span class="nc" id="L149">                        skillDao.addSkillToEmployee(employee.getId(), skill.getId());</span>
+<span class="nc" id="L150">                    }</span>
+                }
+<span class="nc" id="L152">                return true;</span>
+            } else {
+<span class="nc" id="L154">                log.info(&quot;Failed to update employee: &quot; + employee.getName());</span>
+            }
+
+<span class="nc bnc" id="L157" title="All 4 branches missed.">        } catch (Exception e) {</span>
+<span class="nc" id="L158">            log.info(&quot;Error updating employee &quot; + e.getMessage());</span>
+<span class="nc" id="L159">        }</span>
+<span class="nc" id="L160">        return false;</span>
+    }    
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

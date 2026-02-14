@@ -1,0 +1,871 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>InteractiveClient.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Finalementems</a> &gt; <a href="index.source.html" class="el_package">com.htc.ems.Client</a> &gt; <span class="el_source">InteractiveClient.java</span></div><h1>InteractiveClient.java</h1><pre class="source lang-java linenums">package com.htc.ems.Client;
+
+import java.sql.SQLException;
+import java.time.LocalDate;
+import java.time.Month;
+import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Scanner;
+import java.util.stream.Collectors;
+
+import com.htc.ems.dto.AllocationInput;
+import com.htc.ems.dto.TrainingInput;
+import com.htc.ems.model.Allocation;
+import com.htc.ems.model.Employee;
+import com.htc.ems.model.Skill;
+import com.htc.ems.model.Training;
+import com.htc.ems.service.AllocationService;
+import com.htc.ems.service.EmployeeService;
+import com.htc.ems.service.SkillService;
+import com.htc.ems.service.StreamService;
+import com.htc.ems.service.TrainingService;
+import com.htc.ems.serviceImpl.AllocationServiceImpl;
+import com.htc.ems.serviceImpl.EmployeeServiceImpl;
+import com.htc.ems.serviceImpl.SkillServiceImpl;
+import com.htc.ems.serviceImpl.StreamImpl;
+import com.htc.ems.serviceImpl.TrainingServiceImpl;
+import com.htc.ems.serviceImpl.Excel;
+import com.htc.ems.serviceImpl.Serialise;
+
+/**
+ * Interactive client to exercise the serviceImpl package.
+ *
+ * Menu-driven, uses Scanner on System.in. Keep inputs simple.
+ */
+<span class="nc" id="L37">public class InteractiveClient {</span>
+
+<span class="nc" id="L39">    private final Scanner sc = new Scanner(System.in);</span>
+
+<span class="nc" id="L41">    private final EmployeeService empService = new EmployeeServiceImpl();</span>
+<span class="nc" id="L42">    private final SkillService skillService = new SkillServiceImpl();</span>
+<span class="nc" id="L43">    private final TrainingService trainingService = new TrainingServiceImpl();</span>
+<span class="nc" id="L44">    private final AllocationService allocationService = new AllocationServiceImpl();</span>
+<span class="nc" id="L45">    private final StreamService streamService = new StreamImpl(empService, trainingService, allocationService);</span>
+
+    public static void main(String[] args) {
+<span class="nc" id="L48">        new InteractiveClient().run();</span>
+<span class="nc" id="L49">    }</span>
+
+    private void run() {
+<span class="nc" id="L52">        printWelcome();</span>
+<span class="nc" id="L53">        boolean exit = false;</span>
+<span class="nc bnc" id="L54" title="All 2 branches missed.">        while (!exit) {</span>
+<span class="nc" id="L55">            printMainMenu();</span>
+<span class="nc" id="L56">            String mainChoice = readLine(&quot;Enter category (number) or 0 to exit&quot;);</span>
+<span class="nc bnc" id="L57" title="All 9 branches missed.">            switch (mainChoice.trim()) {</span>
+                case &quot;0&quot;:
+<span class="nc" id="L59">                    exit = true;</span>
+<span class="nc" id="L60">                    break;</span>
+
+                case &quot;1&quot;: // Employee
+<span class="nc" id="L63">                    handleEmployeeMenu();</span>
+<span class="nc" id="L64">                    break;</span>
+
+                case &quot;2&quot;: // Skill
+<span class="nc" id="L67">                    handleSkillMenu();</span>
+<span class="nc" id="L68">                    break;</span>
+
+                case &quot;3&quot;: // Training
+<span class="nc" id="L71">                    handleTrainingMenu();</span>
+<span class="nc" id="L72">                    break;</span>
+
+                case &quot;4&quot;: // Allocation
+<span class="nc" id="L75">                    handleAllocationMenu();</span>
+<span class="nc" id="L76">                    break;</span>
+
+                case &quot;5&quot;: // Stream queries
+<span class="nc" id="L79">                    handleStreamMenu();</span>
+<span class="nc" id="L80">                    break;</span>
+
+                case &quot;6&quot;: // Excel
+<span class="nc" id="L83">                    handleExcelMenu();</span>
+<span class="nc" id="L84">                    break;</span>
+
+                case &quot;7&quot;: // Utilities (serialization)
+<span class="nc" id="L87">                    handleUtilitiesMenu();</span>
+<span class="nc" id="L88">                    break;</span>
+
+                default:
+<span class="nc" id="L91">                    System.out.println(&quot;Unknown category: &quot; + mainChoice);</span>
+            }
+<span class="nc" id="L93">            System.out.println();</span>
+<span class="nc" id="L94">        }</span>
+<span class="nc" id="L95">        System.out.println(&quot;Exiting. Goodbye.&quot;);</span>
+<span class="nc" id="L96">        sc.close();</span>
+<span class="nc" id="L97">    }</span>
+
+    private void printMainMenu() {
+<span class="nc" id="L100">        System.out.println(&quot;\nMain categories:&quot;);</span>
+<span class="nc" id="L101">        System.out.println(&quot;0. Exit&quot;);</span>
+<span class="nc" id="L102">        System.out.println(&quot;1. Employee&quot;);</span>
+<span class="nc" id="L103">        System.out.println(&quot;2. Skill&quot;);</span>
+<span class="nc" id="L104">        System.out.println(&quot;3. Training&quot;);</span>
+<span class="nc" id="L105">        System.out.println(&quot;4. Allocation&quot;);</span>
+<span class="nc" id="L106">        System.out.println(&quot;5. Stream queries&quot;);</span>
+<span class="nc" id="L107">        System.out.println(&quot;6. Excel&quot;);</span>
+<span class="nc" id="L108">        System.out.println(&quot;7. Utilities (serialize/deserialize)&quot;);</span>
+<span class="nc" id="L109">    }</span>
+
+    // Employee submenu &amp; handler
+    private void handleEmployeeMenu() {
+        while (true) {
+<span class="nc" id="L114">            System.out.println(&quot;\nEmployee - choose an action:&quot;);</span>
+<span class="nc" id="L115">            System.out.println(&quot;b. Back to main menu&quot;);</span>
+<span class="nc" id="L116">            System.out.println(&quot;1. List all employees&quot;);</span>
+<span class="nc" id="L117">            System.out.println(&quot;2. Add employee&quot;);</span>
+<span class="nc" id="L118">            System.out.println(&quot;3. Update employee&quot;);</span>
+<span class="nc" id="L119">            System.out.println(&quot;4. Remove employee&quot;);</span>
+<span class="nc" id="L120">            System.out.println(&quot;5. View employee by ID&quot;);</span>
+
+<span class="nc" id="L122">            String choice = readLine(&quot;Employee&gt; &quot;);</span>
+<span class="nc bnc" id="L123" title="All 2 branches missed.">            if (choice.equalsIgnoreCase(&quot;b&quot;)) return;</span>
+<span class="nc bnc" id="L124" title="All 6 branches missed.">            switch (choice.trim()) {</span>
+<span class="nc" id="L125">                case &quot;1&quot;: listAllEmployees(); break;</span>
+<span class="nc" id="L126">                case &quot;2&quot;: addEmployee(); break;</span>
+<span class="nc" id="L127">                case &quot;3&quot;: updateEmployee(); break;</span>
+<span class="nc" id="L128">                case &quot;4&quot;: removeEmployee(); break;</span>
+<span class="nc" id="L129">                case &quot;5&quot;: viewEmployeeById(); break;</span>
+<span class="nc" id="L130">                default: System.out.println(&quot;Unknown employee action: &quot; + choice);</span>
+            }
+<span class="nc" id="L132">        }</span>
+    }
+
+    // Skill submenu &amp; handler
+    private void handleSkillMenu() {
+        while (true) {
+<span class="nc" id="L138">            System.out.println(&quot;\nSkill - choose an action:&quot;);</span>
+<span class="nc" id="L139">            System.out.println(&quot;b. Back to main menu&quot;);</span>
+<span class="nc" id="L140">            System.out.println(&quot;1. List all skills&quot;);</span>
+<span class="nc" id="L141">            System.out.println(&quot;2. Load skills from Skills.xlsx into DB&quot;);</span>
+<span class="nc" id="L142">            System.out.println(&quot;3. Create skill&quot;);</span>
+<span class="nc" id="L143">            System.out.println(&quot;4. Update skill&quot;);</span>
+<span class="nc" id="L144">            System.out.println(&quot;5. Remove skill&quot;);</span>
+<span class="nc" id="L145">            System.out.println(&quot;6. View skill by ID&quot;);</span>
+<span class="nc" id="L146">            System.out.println(&quot;7. Add skill to employee&quot;);</span>
+<span class="nc" id="L147">            System.out.println(&quot;8. Remove skills by employee ID&quot;);</span>
+<span class="nc" id="L148">            System.out.println(&quot;9. Export all skills to Skills.xlsx&quot;);</span>
+
+<span class="nc" id="L150">            String choice = readLine(&quot;Skill&gt; &quot;);</span>
+<span class="nc bnc" id="L151" title="All 2 branches missed.">            if (choice.equalsIgnoreCase(&quot;b&quot;)) return;</span>
+<span class="nc bnc" id="L152" title="All 10 branches missed.">            switch (choice.trim()) {</span>
+<span class="nc" id="L153">                case &quot;1&quot;: listAllSkills(); break;</span>
+<span class="nc" id="L154">                case &quot;2&quot;: loadSkillsFromExcel(); break;</span>
+<span class="nc" id="L155">                case &quot;3&quot;: createSkill(); break;</span>
+<span class="nc" id="L156">                case &quot;4&quot;: updateSkill(); break;</span>
+<span class="nc" id="L157">                case &quot;5&quot;: removeSkill(); break;</span>
+<span class="nc" id="L158">                case &quot;6&quot;: viewSkillById(); break;</span>
+<span class="nc" id="L159">                case &quot;7&quot;: addSkillToEmployee(); break;</span>
+<span class="nc" id="L160">                case &quot;8&quot;: removeSkillsByEmployeeId(); break;</span>
+<span class="nc" id="L161">                case &quot;9&quot;: exportSkillsToExcel(); break;</span>
+<span class="nc" id="L162">                default: System.out.println(&quot;Unknown skill action: &quot; + choice);</span>
+            }
+<span class="nc" id="L164">        }</span>
+    }
+
+    // Training submenu &amp; handler
+    private void handleTrainingMenu() {
+        while (true) {
+<span class="nc" id="L170">            System.out.println(&quot;\nTraining - choose an action:&quot;);</span>
+<span class="nc" id="L171">            System.out.println(&quot;b. Back to main menu&quot;);</span>
+<span class="nc" id="L172">            System.out.println(&quot;1. Create training&quot;);</span>
+<span class="nc" id="L173">            System.out.println(&quot;2. List all trainings&quot;);</span>
+<span class="nc" id="L174">            System.out.println(&quot;3. View training by ID&quot;);</span>
+<span class="nc" id="L175">            System.out.println(&quot;4. Update training&quot;);</span>
+<span class="nc" id="L176">            System.out.println(&quot;5. Remove training&quot;);</span>
+
+<span class="nc" id="L178">            String choice = readLine(&quot;Training&gt; &quot;);</span>
+<span class="nc bnc" id="L179" title="All 2 branches missed.">            if (choice.equalsIgnoreCase(&quot;b&quot;)) return;</span>
+<span class="nc bnc" id="L180" title="All 6 branches missed.">            switch (choice.trim()) {</span>
+<span class="nc" id="L181">                case &quot;1&quot;: createTraining(); break;</span>
+<span class="nc" id="L182">                case &quot;2&quot;: listAllTrainings(); break;</span>
+<span class="nc" id="L183">                case &quot;3&quot;: viewTrainingById(); break;</span>
+<span class="nc" id="L184">                case &quot;4&quot;: updateTraining(); break;</span>
+<span class="nc" id="L185">                case &quot;5&quot;: removeTraining(); break;</span>
+<span class="nc" id="L186">                default: System.out.println(&quot;Unknown training action: &quot; + choice);</span>
+            }
+<span class="nc" id="L188">        }</span>
+    }
+
+    // Allocation submenu &amp; handler
+    private void handleAllocationMenu() {
+        while (true) {
+<span class="nc" id="L194">            System.out.println(&quot;\nAllocation - choose an action:&quot;);</span>
+<span class="nc" id="L195">            System.out.println(&quot;b. Back to main menu&quot;);</span>
+<span class="nc" id="L196">            System.out.println(&quot;1. Create allocation&quot;);</span>
+<span class="nc" id="L197">            System.out.println(&quot;2. List all allocations&quot;);</span>
+<span class="nc" id="L198">            System.out.println(&quot;3. View allocation by ID&quot;);</span>
+<span class="nc" id="L199">            System.out.println(&quot;4. Update allocation&quot;);</span>
+<span class="nc" id="L200">            System.out.println(&quot;5. Remove allocation&quot;);</span>
+
+<span class="nc" id="L202">            String choice = readLine(&quot;Allocation&gt; &quot;);</span>
+<span class="nc bnc" id="L203" title="All 2 branches missed.">            if (choice.equalsIgnoreCase(&quot;b&quot;)) return;</span>
+<span class="nc bnc" id="L204" title="All 6 branches missed.">            switch (choice.trim()) {</span>
+<span class="nc" id="L205">                case &quot;1&quot;: createAllocation(); break;</span>
+<span class="nc" id="L206">                case &quot;2&quot;: listAllAllocations(); break;</span>
+<span class="nc" id="L207">                case &quot;3&quot;: viewAllocationById(); break;</span>
+<span class="nc" id="L208">                case &quot;4&quot;: updateAllocation(); break;</span>
+<span class="nc" id="L209">                case &quot;5&quot;: removeAllocation(); break;</span>
+<span class="nc" id="L210">                default: System.out.println(&quot;Unknown allocation action: &quot; + choice);</span>
+            }
+<span class="nc" id="L212">        }</span>
+    }
+
+    // Stream submenu &amp; handler
+    private void handleStreamMenu() {
+        while (true) {
+<span class="nc" id="L218">            System.out.println(&quot;\nStream - choose an action:&quot;);</span>
+<span class="nc" id="L219">            System.out.println(&quot;b. Back to main menu&quot;);</span>
+<span class="nc" id="L220">            System.out.println(&quot;1. Get employees by training ID&quot;);</span>
+<span class="nc" id="L221">            System.out.println(&quot;2. Get trainings for skill in Feb 2023&quot;);</span>
+<span class="nc" id="L222">            System.out.println(&quot;3. Get scores &amp; status for an employee&quot;);</span>
+<span class="nc" id="L223">            System.out.println(&quot;4. Get employees by training sorted by score&quot;);</span>
+<span class="nc" id="L224">            System.out.println(&quot;5. Get trainings taken by a trainer&quot;);</span>
+
+<span class="nc" id="L226">            String choice = readLine(&quot;Stream&gt; &quot;);</span>
+<span class="nc bnc" id="L227" title="All 2 branches missed.">            if (choice.equalsIgnoreCase(&quot;b&quot;)) return;</span>
+<span class="nc bnc" id="L228" title="All 6 branches missed.">            switch (choice.trim()) {</span>
+<span class="nc" id="L229">                case &quot;1&quot;: streamEmployeesByTraining(); break;</span>
+<span class="nc" id="L230">                case &quot;2&quot;: streamTrainingsBySkillInFeb(); break;</span>
+<span class="nc" id="L231">                case &quot;3&quot;: streamScoreAndStatusByEmployee(); break;</span>
+<span class="nc" id="L232">                case &quot;4&quot;: streamEmployeesByTrainingSortedByScore(); break;</span>
+<span class="nc" id="L233">                case &quot;5&quot;: streamTrainingsByTrainer(); break;</span>
+<span class="nc" id="L234">                default: System.out.println(&quot;Unknown stream action: &quot; + choice);</span>
+            }
+<span class="nc" id="L236">        }</span>
+    }
+
+    // Excel submenu &amp; handler
+    private void handleExcelMenu() {
+        while (true) {
+<span class="nc" id="L242">            System.out.println(&quot;\nExcel - choose an action:&quot;);</span>
+<span class="nc" id="L243">            System.out.println(&quot;b. Back to main menu&quot;);</span>
+<span class="nc" id="L244">            System.out.println(&quot;1. Export completed trainings to Excel (CompletedTrainings.xlsx)&quot;);</span>
+
+<span class="nc" id="L246">            String choice = readLine(&quot;Excel&gt; &quot;);</span>
+<span class="nc bnc" id="L247" title="All 2 branches missed.">            if (choice.equalsIgnoreCase(&quot;b&quot;)) return;</span>
+<span class="nc bnc" id="L248" title="All 2 branches missed.">            switch (choice.trim()) {</span>
+<span class="nc" id="L249">                case &quot;1&quot;: exportCompletedTrainings(); break;</span>
+<span class="nc" id="L250">                default: System.out.println(&quot;Unknown excel action: &quot; + choice);</span>
+            }
+<span class="nc" id="L252">        }</span>
+    }
+
+    // Utilities (serialization) submenu &amp; handler
+    private void handleUtilitiesMenu() {
+        while (true) {
+<span class="nc" id="L258">            System.out.println(&quot;\nUtilities - choose an action:&quot;);</span>
+<span class="nc" id="L259">            System.out.println(&quot;b. Back to main menu&quot;);</span>
+<span class="nc" id="L260">            System.out.println(&quot;1. Serialize employee to file&quot;);</span>
+<span class="nc" id="L261">            System.out.println(&quot;2. Deserialize employee from file (and optionally add to DB)&quot;);</span>
+<span class="nc" id="L262">            System.out.println(&quot;3. Serialize skill to file&quot;);</span>
+<span class="nc" id="L263">            System.out.println(&quot;4. Deserialize skill from file (and optionally add to DB)&quot;);</span>
+<span class="nc" id="L264">            System.out.println(&quot;5. Serialize training to file&quot;);</span>
+<span class="nc" id="L265">            System.out.println(&quot;6. Deserialize training from file (and optionally add to DB)&quot;);</span>
+<span class="nc" id="L266">            System.out.println(&quot;7. Serialize allocation to file&quot;);</span>
+<span class="nc" id="L267">            System.out.println(&quot;8. Deserialize allocation from file (and optionally add to DB)&quot;);</span>
+
+<span class="nc" id="L269">            String choice = readLine(&quot;Utilities&gt; &quot;);</span>
+<span class="nc bnc" id="L270" title="All 2 branches missed.">            if (choice.equalsIgnoreCase(&quot;b&quot;)) return;</span>
+<span class="nc bnc" id="L271" title="All 9 branches missed.">            switch (choice.trim()) {</span>
+<span class="nc" id="L272">                case &quot;1&quot;: serializeEmployee(); break;</span>
+<span class="nc" id="L273">                case &quot;2&quot;: deserializeEmployee(); break;</span>
+<span class="nc" id="L274">                case &quot;3&quot;: serializeSkill(); break;</span>
+<span class="nc" id="L275">                case &quot;4&quot;: deserializeSkill(); break;</span>
+<span class="nc" id="L276">                case &quot;5&quot;: serializeTraining(); break;</span>
+<span class="nc" id="L277">                case &quot;6&quot;: deserializeTraining(); break;</span>
+<span class="nc" id="L278">                case &quot;7&quot;: serializeAllocation(); break;</span>
+<span class="nc" id="L279">                case &quot;8&quot;: deserializeAllocation(); break;</span>
+<span class="nc" id="L280">                default: System.out.println(&quot;Unknown utilities action: &quot; + choice);</span>
+            }
+<span class="nc" id="L282">        }</span>
+    }
+
+    private void printWelcome() {
+<span class="nc" id="L286">        System.out.println(&quot;=== Interactive EMS Client... ===&quot;);</span>
+<span class="nc" id="L287">        System.out.println(&quot;Here in this console  you can call all serviceImpl methods via the below menu. Enter number to pick an action.&quot;);</span>
+<span class="nc" id="L288">    }</span>
+
+    // Serialisation methods for Skill, Training, Allocation follow; implement below
+
+    // Employee operations
+    private void listAllEmployees() {
+<span class="nc" id="L294">        List&lt;Employee&gt; list = empService.getAllEmployee();</span>
+<span class="nc bnc" id="L295" title="All 4 branches missed.">        if (list == null || list.isEmpty()) {</span>
+<span class="nc" id="L296">            System.out.println(&quot;No employees found.&quot;);</span>
+<span class="nc" id="L297">            return;</span>
+        }
+<span class="nc" id="L299">        list.forEach(System.out::println);</span>
+<span class="nc" id="L300">    }</span>
+
+    private void addEmployee() {
+<span class="nc" id="L303">        String id = readLine(&quot;Employee ID&quot;);</span>
+<span class="nc" id="L304">        String name = readLine(&quot;Name&quot;);</span>
+<span class="nc" id="L305">        LocalDate doj = readDate(&quot;Date of joining (YYYY-MM-DD)&quot;);</span>
+<span class="nc" id="L306">        String designation = readLine(&quot;Designation&quot;);</span>
+<span class="nc" id="L307">        String department = readLine(&quot;Department&quot;);</span>
+<span class="nc" id="L308">        String skillsCsv = readLine(&quot;Skill IDs (comma-separated, optional)&quot;);</span>
+<span class="nc" id="L309">        List&lt;Skill&gt; skills = parseSkillIds(skillsCsv);</span>
+<span class="nc bnc" id="L310" title="All 2 branches missed.">        Employee emp = skills.isEmpty() ? new Employee(id, name, doj, designation, department)</span>
+<span class="nc" id="L311">                : new Employee(id, name, doj, designation, department, skills);</span>
+<span class="nc" id="L312">        boolean ok = empService.addEmployee(emp);</span>
+<span class="nc bnc" id="L313" title="All 2 branches missed.">        System.out.println(ok ? &quot;Employee added.&quot; : &quot;Failed to add employee.&quot;);</span>
+<span class="nc" id="L314">    }</span>
+
+    private void updateEmployee() {
+<span class="nc" id="L317">        String id = readLine(&quot;Employee ID to update&quot;);</span>
+<span class="nc" id="L318">        Employee existing = empService.getEmpById(id);</span>
+<span class="nc bnc" id="L319" title="All 2 branches missed.">        if (existing == null) {</span>
+<span class="nc" id="L320">            System.out.println(&quot;Employee not found: &quot; + id);</span>
+<span class="nc" id="L321">            return;			</span>
+        }
+<span class="nc" id="L323">        String name = readLine(String.format(&quot;Name [%s]&quot;, existing.getName()));</span>
+<span class="nc bnc" id="L324" title="All 2 branches missed.">        if (name.isBlank()) name = existing.getName();</span>
+<span class="nc" id="L325">        LocalDate doj = readDateOrDefault(String.format(&quot;Date of joining (YYYY-MM-DD) [%s]&quot;, existing.getDoj()), existing.getDoj());</span>
+<span class="nc" id="L326">        String designation = readLine(String.format(&quot;Designation [%s]&quot;, existing.getDesignation()));</span>
+<span class="nc bnc" id="L327" title="All 2 branches missed.">        if (designation.isBlank()) designation = existing.getDesignation();</span>
+<span class="nc" id="L328">        String department = readLine(String.format(&quot;Department [%s]&quot;, existing.getDepartment()));</span>
+<span class="nc bnc" id="L329" title="All 2 branches missed.">        if (department.isBlank()) department = existing.getDepartment();</span>
+<span class="nc" id="L330">        String skillsCsv = readLine(&quot;Skill IDs (comma-separated, optional)&quot;);</span>
+<span class="nc bnc" id="L331" title="All 2 branches missed.">        List&lt;Skill&gt; skills = skillsCsv.isBlank() ? existing.getSkills() : parseSkillIds(skillsCsv);</span>
+
+<span class="nc" id="L333">        Employee updated = new Employee(id, name, doj, designation, department, skills);</span>
+<span class="nc" id="L334">        boolean ok = empService.updateEmployee(updated);</span>
+<span class="nc bnc" id="L335" title="All 2 branches missed.">        System.out.println(ok ? &quot;Employee updated.&quot; : &quot;Failed to update employee.&quot;);</span>
+<span class="nc" id="L336">    }</span>
+
+    private void removeEmployee() {
+<span class="nc" id="L339">        String id = readLine(&quot;Employee ID to remove&quot;);</span>
+<span class="nc" id="L340">        boolean ok = empService.removeEmployee(id);</span>
+<span class="nc bnc" id="L341" title="All 2 branches missed.">        System.out.println(ok ? &quot;Employee removed.&quot; : &quot;Failed to remove employee (maybe not found)&quot;);</span>
+<span class="nc" id="L342">    }</span>
+
+    private void viewEmployeeById() {
+<span class="nc" id="L345">        String id = readLine(&quot;Employee ID&quot;);</span>
+<span class="nc" id="L346">        Employee e = empService.getEmpById(id);</span>
+<span class="nc bnc" id="L347" title="All 2 branches missed.">        if (e == null) System.out.println(&quot;Employee not found: &quot; + id);</span>
+<span class="nc" id="L348">        else System.out.println(e);</span>
+<span class="nc" id="L349">    }</span>
+
+    // Skill operations
+    private void listAllSkills() {
+        try {
+<span class="nc" id="L354">            List&lt;Skill&gt; skills = skillService.getAllSkills();</span>
+<span class="nc bnc" id="L355" title="All 4 branches missed.">            if (skills == null || skills.isEmpty()) {</span>
+<span class="nc" id="L356">                System.out.println(&quot;No skills found.&quot;);</span>
+<span class="nc" id="L357">                return;</span>
+            }
+<span class="nc" id="L359">            skills.forEach(System.out::println);</span>
+<span class="nc" id="L360">        } catch (SQLException e) {</span>
+<span class="nc" id="L361">            System.out.println(&quot;Error fetching skills: &quot; + e.getMessage());</span>
+<span class="nc" id="L362">        }</span>
+<span class="nc" id="L363">    }</span>
+
+    private void loadSkillsFromExcel() {
+<span class="nc" id="L366">        boolean ok = skillService.loadSkillsFromExcelToDB();</span>
+<span class="nc bnc" id="L367" title="All 2 branches missed.">        System.out.println(ok ? &quot;Loaded skills from Skills.xlsx&quot; : &quot;Failed to load skills (check file/DB)&quot;);</span>
+<span class="nc" id="L368">    }</span>
+
+    private void createSkill() {
+<span class="nc" id="L371">        String id = readLine(&quot;Skill ID&quot;);</span>
+<span class="nc" id="L372">        String desc = readLine(&quot;Description&quot;);</span>
+        try {
+<span class="nc" id="L374">            boolean ok = skillService.createSkill(new Skill(id, desc));</span>
+<span class="nc bnc" id="L375" title="All 2 branches missed.">            System.out.println(ok ? &quot;Skill created.&quot; : &quot;Failed to create skill.&quot;);</span>
+<span class="nc" id="L376">        } catch (SQLException e) {</span>
+<span class="nc" id="L377">            System.out.println(&quot;Error creating skill: &quot; + e.getMessage());</span>
+<span class="nc" id="L378">        }</span>
+<span class="nc" id="L379">    }</span>
+
+    private void updateSkill() {
+<span class="nc" id="L382">        String id = readLine(&quot;Skill ID to update&quot;);</span>
+        try {
+<span class="nc" id="L384">            Skill existing = skillService.getskillById(id);</span>
+<span class="nc bnc" id="L385" title="All 2 branches missed.">            if (existing == null) { System.out.println(&quot;Skill not found: &quot; + id); return; }</span>
+<span class="nc" id="L386">            String desc = readLine(String.format(&quot;Description [%s]&quot;, existing.getDescription()));</span>
+<span class="nc bnc" id="L387" title="All 2 branches missed.">            if (desc.isBlank()) desc = existing.getDescription();</span>
+<span class="nc" id="L388">            existing.setDescription(desc);</span>
+<span class="nc" id="L389">            boolean ok = skillService.updateSkill(existing);</span>
+<span class="nc bnc" id="L390" title="All 2 branches missed.">            System.out.println(ok ? &quot;Skill updated.&quot; : &quot;Failed to update skill.&quot;);</span>
+<span class="nc" id="L391">        } catch (SQLException e) {</span>
+<span class="nc" id="L392">            System.out.println(&quot;Error updating skill: &quot; + e.getMessage());</span>
+<span class="nc" id="L393">        }</span>
+<span class="nc" id="L394">    }</span>
+
+    private void removeSkill() {
+<span class="nc" id="L397">        String id = readLine(&quot;Skill ID to remove&quot;);</span>
+        try {
+<span class="nc" id="L399">            boolean ok = skillService.removeSkill(id);</span>
+<span class="nc bnc" id="L400" title="All 2 branches missed.">            System.out.println(ok ? &quot;Skill removed.&quot; : &quot;Failed to remove skill.&quot;);</span>
+<span class="nc" id="L401">        } catch (SQLException e) {</span>
+<span class="nc" id="L402">            System.out.println(&quot;Error removing skill: &quot; + e.getMessage());</span>
+<span class="nc" id="L403">        }</span>
+<span class="nc" id="L404">    }</span>
+
+    private void viewSkillById() {
+<span class="nc" id="L407">        String id = readLine(&quot;Skill ID&quot;);</span>
+        try {
+<span class="nc" id="L409">            Skill s = skillService.getskillById(id);</span>
+<span class="nc bnc" id="L410" title="All 2 branches missed.">            if (s == null) System.out.println(&quot;Skill not found: &quot; + id);</span>
+<span class="nc" id="L411">            else System.out.println(s);</span>
+<span class="nc" id="L412">        } catch (SQLException e) {</span>
+<span class="nc" id="L413">            System.out.println(&quot;Error fetching skill: &quot; + e.getMessage());</span>
+<span class="nc" id="L414">        }</span>
+<span class="nc" id="L415">    }</span>
+
+    private void addSkillToEmployee() {
+<span class="nc" id="L418">        String empId = readLine(&quot;Employee ID&quot;);</span>
+<span class="nc" id="L419">        String skillId = readLine(&quot;Skill ID&quot;);</span>
+<span class="nc" id="L420">        boolean ok = skillService.addSkillToEmployee(empId, skillId);</span>
+<span class="nc bnc" id="L421" title="All 2 branches missed.">        System.out.println(ok ? &quot;Skill added to employee.&quot; : &quot;Failed to add skill to employee.&quot;);</span>
+<span class="nc" id="L422">    }</span>
+
+    private void removeSkillsByEmployeeId() {
+<span class="nc" id="L425">        String empId = readLine(&quot;Employee ID to remove skills for&quot;);</span>
+<span class="nc" id="L426">        boolean ok = skillService.removeSkillsByEmployeeId(empId);</span>
+<span class="nc bnc" id="L427" title="All 2 branches missed.">        System.out.println(ok ? &quot;Employee skills removed.&quot; : &quot;Failed to remove employee skills.&quot;);</span>
+<span class="nc" id="L428">    }</span>
+
+    private void exportSkillsToExcel() {
+        try {
+<span class="nc" id="L432">            List&lt;Skill&gt; skills = skillService.getAllSkills();</span>
+<span class="nc bnc" id="L433" title="All 4 branches missed.">            if (skills == null || skills.isEmpty()) { System.out.println(&quot;No skills to export.&quot;); return; }</span>
+<span class="nc" id="L434">            Excel.writeCompletedTrainings(skills);</span>
+<span class="nc" id="L435">            System.out.println(&quot;Skills exported to Skills.xlsx&quot;);</span>
+<span class="nc" id="L436">        } catch (SQLException e) {</span>
+<span class="nc" id="L437">            System.out.println(&quot;Error retrieving skills: &quot; + e.getMessage());</span>
+<span class="nc" id="L438">        }</span>
+<span class="nc" id="L439">    }</span>
+
+    // Training operations
+    private void createTraining() {
+<span class="nc" id="L443">        String id = readLine(&quot;Training ID&quot;);</span>
+<span class="nc" id="L444">        String description = readLine(&quot;Description&quot;);</span>
+<span class="nc" id="L445">        LocalDate start = readDate(&quot;Start date (YYYY-MM-DD)&quot;);</span>
+<span class="nc" id="L446">        LocalDate end = readDate(&quot;End date (YYYY-MM-DD)&quot;);</span>
+<span class="nc" id="L447">        String requestorId = readLine(&quot;Requestor Employee ID&quot;);</span>
+<span class="nc" id="L448">        String trainerId = readLine(&quot;Trainer Employee ID&quot;);</span>
+<span class="nc" id="L449">        String skillId = readLine(&quot;Skill ID&quot;);</span>
+
+<span class="nc" id="L451">        TrainingInput ti = new TrainingInput(id, description, start, end, requestorId, trainerId, skillId);</span>
+        try {
+<span class="nc" id="L453">            boolean ok = trainingService.createTraining(ti);</span>
+<span class="nc bnc" id="L454" title="All 2 branches missed.">            System.out.println(ok ? &quot;Training created.&quot; : &quot;Failed to create training.&quot;);</span>
+<span class="nc" id="L455">        } catch (SQLException e) {</span>
+<span class="nc" id="L456">            System.out.println(&quot;Error creating training: &quot; + e.getMessage());</span>
+<span class="nc" id="L457">        }</span>
+<span class="nc" id="L458">    }</span>
+
+    private void listAllTrainings() {
+<span class="nc" id="L461">        List&lt;Training&gt; list = trainingService.getAllTrainings();</span>
+<span class="nc bnc" id="L462" title="All 4 branches missed.">        if (list == null || list.isEmpty()) {</span>
+<span class="nc" id="L463">            System.out.println(&quot;No trainings found.&quot;);</span>
+<span class="nc" id="L464">            return;</span>
+        }
+<span class="nc" id="L466">        list.forEach(System.out::println);</span>
+<span class="nc" id="L467">    }</span>
+
+    private void viewTrainingById() {
+<span class="nc" id="L470">        String id = readLine(&quot;Training ID&quot;);</span>
+<span class="nc" id="L471">        Training t = trainingService.getTrainingById(id);</span>
+<span class="nc bnc" id="L472" title="All 2 branches missed.">        if (t == null) System.out.println(&quot;Training not found: &quot; + id);</span>
+<span class="nc" id="L473">        else System.out.println(t);</span>
+<span class="nc" id="L474">    }</span>
+
+    private void updateTraining() {
+<span class="nc" id="L477">        String id = readLine(&quot;Training ID to update&quot;);</span>
+<span class="nc" id="L478">        Training existing = trainingService.getTrainingById(id);</span>
+<span class="nc bnc" id="L479" title="All 2 branches missed.">        if (existing == null) {</span>
+<span class="nc" id="L480">            System.out.println(&quot;Training not found: &quot; + id);</span>
+<span class="nc" id="L481">            return;</span>
+        }
+<span class="nc" id="L483">        String desc = readLine(String.format(&quot;Description [%s]&quot;, existing.getDescription()));</span>
+<span class="nc bnc" id="L484" title="All 2 branches missed.">        if (desc.isBlank()) desc = existing.getDescription();</span>
+<span class="nc" id="L485">        LocalDate start = readDateOrDefault(String.format(&quot;Start date (YYYY-MM-DD) [%s]&quot;, existing.getStartdate()), existing.getStartdate());</span>
+<span class="nc" id="L486">        LocalDate end = readDateOrDefault(String.format(&quot;End date (YYYY-MM-DD) [%s]&quot;, existing.getEnddate()), existing.getEnddate());</span>
+<span class="nc bnc" id="L487" title="All 2 branches missed.">        String reqId = readLine(String.format(&quot;Requestor ID [%s]&quot;, existing.getRequestor() != null ? existing.getRequestor().getId() : &quot;&quot;));</span>
+<span class="nc bnc" id="L488" title="All 4 branches missed.">        if (reqId.isBlank() &amp;&amp; existing.getRequestor() != null) reqId = existing.getRequestor().getId();</span>
+<span class="nc bnc" id="L489" title="All 2 branches missed.">        String trainerId = readLine(String.format(&quot;Trainer ID [%s]&quot;, existing.getTrainer() != null ? existing.getTrainer().getId() : &quot;&quot;));</span>
+<span class="nc bnc" id="L490" title="All 4 branches missed.">        if (trainerId.isBlank() &amp;&amp; existing.getTrainer() != null) trainerId = existing.getTrainer().getId();</span>
+<span class="nc bnc" id="L491" title="All 2 branches missed.">        String skillId = readLine(String.format(&quot;Skill ID [%s]&quot;, existing.getSkill() != null ? existing.getSkill().getId() : &quot;&quot;));</span>
+<span class="nc bnc" id="L492" title="All 4 branches missed.">        if (skillId.isBlank() &amp;&amp; existing.getSkill() != null) skillId = existing.getSkill().getId();</span>
+
+        // build updated Training object
+<span class="nc" id="L495">        Training updated = new Training();</span>
+<span class="nc" id="L496">        updated.setId(id);</span>
+<span class="nc" id="L497">        updated.setDescription(desc);</span>
+<span class="nc" id="L498">        updated.setStartdate(start);</span>
+<span class="nc" id="L499">        updated.setEnddate(end);</span>
+        // resolve requestor/trainer/skill via services where possible
+<span class="nc" id="L501">        Employee req = empService.getEmpById(reqId);</span>
+<span class="nc" id="L502">        Employee trainer = empService.getEmpById(trainerId);</span>
+<span class="nc" id="L503">        Skill skill = null;</span>
+<span class="nc" id="L504">        try { skill = skillService.getskillById(skillId); } catch (SQLException ignore) {}</span>
+<span class="nc" id="L505">        updated.setRequestor(req);</span>
+<span class="nc" id="L506">        updated.setTrainer(trainer);</span>
+<span class="nc" id="L507">        updated.setSkill(skill);</span>
+
+<span class="nc" id="L509">        boolean ok = trainingService.updateTraining(updated);</span>
+<span class="nc bnc" id="L510" title="All 2 branches missed.">        System.out.println(ok ? &quot;Training updated.&quot; : &quot;Failed to update training.&quot;);</span>
+<span class="nc" id="L511">    }</span>
+
+    private void removeTraining() {
+<span class="nc" id="L514">        String id = readLine(&quot;Training ID to remove&quot;);</span>
+<span class="nc" id="L515">        boolean ok = trainingService.removeTraining(id);</span>
+<span class="nc bnc" id="L516" title="All 2 branches missed.">        System.out.println(ok ? &quot;Training removed.&quot; : &quot;Failed to remove training.&quot;);</span>
+<span class="nc" id="L517">    }</span>
+
+    // Allocation operations
+    private void createAllocation() {
+<span class="nc" id="L521">        String id = readLine(&quot;Allocation ID&quot;);</span>
+<span class="nc" id="L522">        String trainingId = readLine(&quot;Training ID&quot;);</span>
+<span class="nc" id="L523">        String employeeId = readLine(&quot;Employee ID&quot;);</span>
+<span class="nc" id="L524">        String status = readLine(&quot;Status&quot;);</span>
+<span class="nc" id="L525">        int score = readInt(&quot;Score (integer)&quot;);</span>
+<span class="nc" id="L526">        String remark = readLine(&quot;Remark&quot;);</span>
+
+<span class="nc" id="L528">        AllocationInput ai = new AllocationInput(id, trainingId, employeeId, status, score, remark);</span>
+<span class="nc" id="L529">        boolean ok = allocationService.createAllocation(ai);</span>
+<span class="nc bnc" id="L530" title="All 2 branches missed.">        System.out.println(ok ? &quot;Allocation created.&quot; : &quot;Failed to create allocation.&quot;);</span>
+<span class="nc" id="L531">    }</span>
+
+    private void listAllAllocations() {
+<span class="nc" id="L534">        List&lt;Allocation&gt; list = allocationService.getAllAllocations();</span>
+<span class="nc bnc" id="L535" title="All 4 branches missed.">        if (list == null || list.isEmpty()) {</span>
+<span class="nc" id="L536">            System.out.println(&quot;No allocations found.&quot;);</span>
+<span class="nc" id="L537">            return;</span>
+        }
+<span class="nc" id="L539">        list.forEach(System.out::println);</span>
+<span class="nc" id="L540">    }</span>
+
+    private void viewAllocationById() {
+<span class="nc" id="L543">        String id = readLine(&quot;Allocation ID&quot;);</span>
+<span class="nc" id="L544">        Allocation a = allocationService.getAllocationById(id);</span>
+<span class="nc bnc" id="L545" title="All 2 branches missed.">        if (a == null) System.out.println(&quot;Allocation not found: &quot; + id);</span>
+<span class="nc" id="L546">        else System.out.println(a);</span>
+<span class="nc" id="L547">    }</span>
+
+    private void updateAllocation() {
+<span class="nc" id="L550">        String id = readLine(&quot;Allocation ID to update&quot;);</span>
+<span class="nc" id="L551">        Allocation existing = allocationService.getAllocationById(id);</span>
+<span class="nc bnc" id="L552" title="All 2 branches missed.">        if (existing == null) { System.out.println(&quot;Allocation not found: &quot; + id); return; }</span>
+
+<span class="nc bnc" id="L554" title="All 2 branches missed.">        String trainingId = readLine(String.format(&quot;Training ID [%s]&quot;, existing.getTraining() != null ? existing.getTraining().getId() : &quot;&quot;));</span>
+<span class="nc bnc" id="L555" title="All 4 branches missed.">        if (trainingId.isBlank() &amp;&amp; existing.getTraining() != null) trainingId = existing.getTraining().getId();</span>
+<span class="nc bnc" id="L556" title="All 2 branches missed.">        String employeeId = readLine(String.format(&quot;Employee ID [%s]&quot;, existing.getEmployee() != null ? existing.getEmployee().getId() : &quot;&quot;));</span>
+<span class="nc bnc" id="L557" title="All 4 branches missed.">        if (employeeId.isBlank() &amp;&amp; existing.getEmployee() != null) employeeId = existing.getEmployee().getId();</span>
+<span class="nc" id="L558">        String status = readLine(String.format(&quot;Status [%s]&quot;, existing.getStatus()));</span>
+<span class="nc bnc" id="L559" title="All 2 branches missed.">        if (status.isBlank()) status = existing.getStatus();</span>
+<span class="nc" id="L560">        String scoreStr = readLine(String.format(&quot;Score [%d]&quot;, existing.getScore()));</span>
+<span class="nc" id="L561">        int score = existing.getScore();</span>
+<span class="nc bnc" id="L562" title="All 2 branches missed.">        try { if (!scoreStr.isBlank()) score = Integer.parseInt(scoreStr.trim()); } catch (NumberFormatException nfe) { System.out.println(&quot;Invalid score, keeping existing.&quot;); }</span>
+<span class="nc" id="L563">        String remark = readLine(String.format(&quot;Remark [%s]&quot;, existing.getRemark()));</span>
+<span class="nc bnc" id="L564" title="All 2 branches missed.">        if (remark.isBlank()) remark = existing.getRemark();</span>
+
+        // create updated Allocation
+<span class="nc" id="L567">        Allocation updated = new Allocation();</span>
+<span class="nc" id="L568">        updated.setId(id);</span>
+<span class="nc" id="L569">        Training t = trainingService.getTrainingById(trainingId);</span>
+<span class="nc" id="L570">        Employee e = empService.getEmpById(employeeId);</span>
+<span class="nc" id="L571">        updated.setTraining(t);</span>
+<span class="nc" id="L572">        updated.setEmployee(e);</span>
+<span class="nc" id="L573">        updated.setStatus(status);</span>
+<span class="nc" id="L574">        updated.setScore(score);</span>
+<span class="nc" id="L575">        updated.setRemark(remark);</span>
+
+<span class="nc" id="L577">        boolean ok = allocationService.updateAllocation(updated);</span>
+<span class="nc bnc" id="L578" title="All 2 branches missed.">        System.out.println(ok ? &quot;Allocation updated.&quot; : &quot;Failed to update allocation.&quot;);</span>
+<span class="nc" id="L579">    }</span>
+
+    private void removeAllocation() {
+<span class="nc" id="L582">        String id = readLine(&quot;Allocation ID to remove&quot;);</span>
+<span class="nc" id="L583">        boolean ok = allocationService.removeAllocation(id);</span>
+<span class="nc bnc" id="L584" title="All 2 branches missed.">        System.out.println(ok ? &quot;Allocation removed.&quot; : &quot;Failed to remove allocation.&quot;);</span>
+<span class="nc" id="L585">    }</span>
+
+    // Stream queries
+    private void streamEmployeesByTraining() {
+<span class="nc" id="L589">        String trainingId = readLine(&quot;Training ID&quot;);</span>
+<span class="nc" id="L590">        List&lt;Employee&gt; employees = streamService.getEmployeesByTraining(trainingId);</span>
+<span class="nc bnc" id="L591" title="All 4 branches missed.">        if (employees == null || employees.isEmpty()) {</span>
+<span class="nc" id="L592">            System.out.println(&quot;No employees found for training &quot; + trainingId);</span>
+<span class="nc" id="L593">            return;</span>
+        }
+<span class="nc" id="L595">        employees.forEach(System.out::println);</span>
+<span class="nc" id="L596">    }</span>
+
+    private void streamTrainingsBySkillInFeb() {
+<span class="nc" id="L599">        String skillId = readLine(&quot;Skill ID&quot;);</span>
+<span class="nc" id="L600">        List&lt;Training&gt; trainings = streamService.getTrainingBySkillInFeb(skillId);</span>
+<span class="nc bnc" id="L601" title="All 4 branches missed.">        if (trainings == null || trainings.isEmpty()) {</span>
+<span class="nc" id="L602">            System.out.println(&quot;No trainings found for skill &quot; + skillId + &quot; in Feb 2023&quot;);</span>
+<span class="nc" id="L603">            return;</span>
+        }
+<span class="nc" id="L605">        trainings.forEach(System.out::println);</span>
+<span class="nc" id="L606">    }</span>
+
+    private void streamScoreAndStatusByEmployee() {
+<span class="nc" id="L609">        String empId = readLine(&quot;Employee ID&quot;);</span>
+<span class="nc" id="L610">        List&lt;Allocation&gt; allocs = streamService.getScoreAndStatusByEmployee(empId);</span>
+<span class="nc bnc" id="L611" title="All 4 branches missed.">        if (allocs == null || allocs.isEmpty()) {</span>
+<span class="nc" id="L612">            System.out.println(&quot;No allocations found for employee &quot; + empId);</span>
+<span class="nc" id="L613">            return;</span>
+        }
+<span class="nc" id="L615">        allocs.forEach(a -&gt; System.out.println(&quot;Training: &quot; + a.getTraining().getId() + &quot; | Score: &quot; + a.getScore() + &quot; | Status: &quot; + a.getStatus()));</span>
+<span class="nc" id="L616">    }</span>
+
+    private void streamEmployeesByTrainingSortedByScore() {
+<span class="nc" id="L619">        String trainingId = readLine(&quot;Training ID&quot;);</span>
+<span class="nc" id="L620">        List&lt;Employee&gt; employees = streamService.getEmployeesByTrainingSortedByScore(trainingId);</span>
+<span class="nc bnc" id="L621" title="All 4 branches missed.">        if (employees == null || employees.isEmpty()) {</span>
+<span class="nc" id="L622">            System.out.println(&quot;No employees found for training &quot; + trainingId);</span>
+<span class="nc" id="L623">            return;</span>
+        }
+<span class="nc" id="L625">        employees.forEach(System.out::println);</span>
+<span class="nc" id="L626">    }</span>
+
+    private void streamTrainingsByTrainer() {
+<span class="nc" id="L629">        String trainerId = readLine(&quot;Trainer Employee ID&quot;);</span>
+<span class="nc" id="L630">        List&lt;Training&gt; trainings = streamService.getTrainingsByTrainer(trainerId);</span>
+<span class="nc bnc" id="L631" title="All 4 branches missed.">        if (trainings == null || trainings.isEmpty()) {</span>
+<span class="nc" id="L632">            System.out.println(&quot;No trainings found for trainer &quot; + trainerId);</span>
+<span class="nc" id="L633">            return;</span>
+        }
+<span class="nc" id="L635">        trainings.forEach(System.out::println);</span>
+<span class="nc" id="L636">    }</span>
+
+    private void exportCompletedTrainings() {
+<span class="nc" id="L639">        String monthStr = readLine(&quot;Month (number 1-12)&quot;);</span>
+<span class="nc" id="L640">        int year = readInt(&quot;Year (e.g. 2023)&quot;);</span>
+        try {
+<span class="nc" id="L642">            int m = Integer.parseInt(monthStr.trim());</span>
+<span class="nc" id="L643">            Month month = Month.of(m);</span>
+<span class="nc" id="L644">            Excel.writeCompletedTrainings(month, year);</span>
+<span class="nc" id="L645">            System.out.println(&quot;Export attempted. Check CompletedTrainings.xlsx&quot;);</span>
+<span class="nc" id="L646">        } catch (Exception e) {</span>
+<span class="nc" id="L647">            System.out.println(&quot;Invalid month or error exporting: &quot; + e.getMessage());</span>
+<span class="nc" id="L648">        }</span>
+<span class="nc" id="L649">    }</span>
+
+    // Serialisation operations
+    private void serializeEmployee() {
+<span class="nc" id="L653">        String empId = readLine(&quot;Employee ID to serialize&quot;);</span>
+<span class="nc" id="L654">        Employee e = empService.getEmpById(empId);</span>
+<span class="nc bnc" id="L655" title="All 2 branches missed.">        if (e == null) { System.out.println(&quot;Employee not found: &quot; + empId); return; }</span>
+<span class="nc" id="L656">        String defaultPath = &quot;employee_&quot; + empId + &quot;.ser&quot;;</span>
+<span class="nc" id="L657">        String path = readLine(&quot;Output file path (leave empty for '&quot; + defaultPath + &quot;')&quot;);</span>
+<span class="nc bnc" id="L658" title="All 2 branches missed.">        if (path.isBlank()) path = defaultPath;</span>
+        try {
+<span class="nc" id="L660">            Serialise.serializeEmployee(e, path);</span>
+<span class="nc" id="L661">            System.out.println(&quot;Employee serialized to: &quot; + path);</span>
+<span class="nc" id="L662">        } catch (Exception ex) {</span>
+<span class="nc" id="L663">            System.out.println(&quot;Failed to serialize employee: &quot; + ex.getMessage());</span>
+<span class="nc" id="L664">        }</span>
+<span class="nc" id="L665">    }</span>
+
+    private void deserializeEmployee() {
+<span class="nc" id="L668">        String path = readLine(&quot;Path to serialized employee file&quot;);</span>
+<span class="nc bnc" id="L669" title="All 2 branches missed.">        if (path.isBlank()) { System.out.println(&quot;Path cannot be empty&quot;); return; }</span>
+        try {
+<span class="nc" id="L671">            Employee e = Serialise.deserializeEmployee(path);</span>
+<span class="nc bnc" id="L672" title="All 2 branches missed.">            if (e == null) { System.out.println(&quot;No employee read from file&quot;); return; }</span>
+<span class="nc" id="L673">            System.out.println(&quot;Deserialized employee: &quot; + e);</span>
+<span class="nc" id="L674">            String add = readLine(&quot;Add this employee to DB? (y/N)&quot;);</span>
+<span class="nc bnc" id="L675" title="All 4 branches missed.">            if (add.equalsIgnoreCase(&quot;y&quot;) || add.equalsIgnoreCase(&quot;yes&quot;)) {</span>
+<span class="nc" id="L676">                boolean ok = empService.addEmployee(e);</span>
+<span class="nc bnc" id="L677" title="All 2 branches missed.">                System.out.println(ok ? &quot;Employee added to DB.&quot; : &quot;Failed to add employee to DB.&quot;);</span>
+            }
+<span class="nc" id="L679">        } catch (Exception ex) {</span>
+<span class="nc" id="L680">            System.out.println(&quot;Failed to deserialize employee: &quot; + ex.getMessage());</span>
+<span class="nc" id="L681">        }</span>
+<span class="nc" id="L682">    }</span>
+
+    private void serializeSkill() {
+<span class="nc" id="L685">        String skillId = readLine(&quot;Skill ID to serialize&quot;);</span>
+<span class="nc" id="L686">        Skill s = null;</span>
+        try {
+<span class="nc" id="L688">            s = skillService.getskillById(skillId);</span>
+<span class="nc" id="L689">        } catch (SQLException sqe) {</span>
+<span class="nc" id="L690">            System.out.println(&quot;Error fetching skill: &quot; + sqe.getMessage());</span>
+<span class="nc" id="L691">            return;</span>
+<span class="nc" id="L692">        }</span>
+<span class="nc bnc" id="L693" title="All 2 branches missed.">        if (s == null) { System.out.println(&quot;Skill not found: &quot; + skillId); return; }</span>
+<span class="nc" id="L694">        String defaultPath = &quot;skill_&quot; + skillId + &quot;.ser&quot;;</span>
+<span class="nc" id="L695">        String path = readLine(&quot;Output file path (leave empty for '&quot; + defaultPath + &quot;')&quot;);</span>
+<span class="nc bnc" id="L696" title="All 2 branches missed.">        if (path.isBlank()) path = defaultPath;</span>
+        try {
+<span class="nc" id="L698">            Serialise.serializeSkill(s, path);</span>
+<span class="nc" id="L699">            System.out.println(&quot;Skill serialized to: &quot; + path);</span>
+<span class="nc" id="L700">        } catch (Exception ex) {</span>
+<span class="nc" id="L701">            System.out.println(&quot;Failed to serialize skill: &quot; + ex.getMessage());</span>
+<span class="nc" id="L702">        }</span>
+<span class="nc" id="L703">    }</span>
+
+    private void deserializeSkill() {
+<span class="nc" id="L706">        String path = readLine(&quot;Path to serialized skill file&quot;);</span>
+<span class="nc bnc" id="L707" title="All 2 branches missed.">        if (path.isBlank()) { System.out.println(&quot;Path cannot be empty&quot;); return; }</span>
+        try {
+<span class="nc" id="L709">            Skill s = Serialise.deserializeSkill(path);</span>
+<span class="nc bnc" id="L710" title="All 2 branches missed.">            if (s == null) { System.out.println(&quot;No skill read from file&quot;); return; }</span>
+<span class="nc" id="L711">            System.out.println(&quot;Deserialized skill: &quot; + s);</span>
+<span class="nc" id="L712">            String add = readLine(&quot;Add this skill to DB? (y/N)&quot;);</span>
+<span class="nc bnc" id="L713" title="All 4 branches missed.">            if (add.equalsIgnoreCase(&quot;y&quot;) || add.equalsIgnoreCase(&quot;yes&quot;)) {</span>
+                try {
+<span class="nc" id="L715">                    boolean ok = skillService.createSkill(s);</span>
+<span class="nc bnc" id="L716" title="All 2 branches missed.">                    System.out.println(ok ? &quot;Skill added to DB.&quot; : &quot;Failed to add skill to DB.&quot;);</span>
+<span class="nc" id="L717">                } catch (SQLException sqe) {</span>
+<span class="nc" id="L718">                    System.out.println(&quot;Error adding skill to DB: &quot; + sqe.getMessage());</span>
+<span class="nc" id="L719">                }</span>
+            }
+<span class="nc" id="L721">        } catch (Exception ex) {</span>
+<span class="nc" id="L722">            System.out.println(&quot;Failed to deserialize skill: &quot; + ex.getMessage());</span>
+<span class="nc" id="L723">        }</span>
+<span class="nc" id="L724">    }</span>
+
+    private void serializeTraining() {
+<span class="nc" id="L727">        String trainingId = readLine(&quot;Training ID to serialize&quot;);</span>
+<span class="nc" id="L728">        Training t = trainingService.getTrainingById(trainingId);</span>
+<span class="nc bnc" id="L729" title="All 2 branches missed.">        if (t == null) { System.out.println(&quot;Training not found: &quot; + trainingId); return; }</span>
+<span class="nc" id="L730">        String defaultPath = &quot;training_&quot; + trainingId + &quot;.ser&quot;;</span>
+<span class="nc" id="L731">        String path = readLine(&quot;Output file path (leave empty for '&quot; + defaultPath + &quot;')&quot;);</span>
+<span class="nc bnc" id="L732" title="All 2 branches missed.">        if (path.isBlank()) path = defaultPath;</span>
+        try {
+<span class="nc" id="L734">            Serialise.serializeTraining(t, path);</span>
+<span class="nc" id="L735">            System.out.println(&quot;Training serialized to: &quot; + path);</span>
+<span class="nc" id="L736">        } catch (Exception ex) {</span>
+<span class="nc" id="L737">            System.out.println(&quot;Failed to serialize training: &quot; + ex.getMessage());</span>
+<span class="nc" id="L738">        }</span>
+<span class="nc" id="L739">    }</span>
+
+    private void deserializeTraining() {
+<span class="nc" id="L742">        String path = readLine(&quot;Path to serialized training file&quot;);</span>
+<span class="nc bnc" id="L743" title="All 2 branches missed.">        if (path.isBlank()) { System.out.println(&quot;Path cannot be empty&quot;); return; }</span>
+        try {
+<span class="nc" id="L745">            Training t = Serialise.deserializeTraining(path);</span>
+<span class="nc bnc" id="L746" title="All 2 branches missed.">            if (t == null) { System.out.println(&quot;No training read from file&quot;); return; }</span>
+<span class="nc" id="L747">            System.out.println(&quot;Deserialized training: &quot; + t);</span>
+<span class="nc" id="L748">            String add = readLine(&quot;Add this training to DB? (y/N)&quot;);</span>
+<span class="nc bnc" id="L749" title="All 4 branches missed.">            if (add.equalsIgnoreCase(&quot;y&quot;) || add.equalsIgnoreCase(&quot;yes&quot;)) {</span>
+                // map Training -&gt; TrainingInput
+<span class="nc bnc" id="L751" title="All 2 branches missed.">                String reqId = t.getRequestor() != null ? t.getRequestor().getId() : &quot;&quot;;</span>
+<span class="nc bnc" id="L752" title="All 2 branches missed.">                String trainerId = t.getTrainer() != null ? t.getTrainer().getId() : &quot;&quot;;</span>
+<span class="nc bnc" id="L753" title="All 2 branches missed.">                String skillId = t.getSkill() != null ? t.getSkill().getId() : &quot;&quot;;</span>
+<span class="nc" id="L754">                TrainingInput ti = new TrainingInput(</span>
+<span class="nc" id="L755">                        t.getId(),</span>
+<span class="nc" id="L756">                        t.getDescription(),</span>
+<span class="nc" id="L757">                        t.getStartdate(),</span>
+<span class="nc" id="L758">                        t.getEnddate(),</span>
+                        reqId,
+                        trainerId,
+                        skillId
+                );
+                try {
+<span class="nc" id="L764">                    boolean ok = trainingService.createTraining(ti);</span>
+<span class="nc bnc" id="L765" title="All 2 branches missed.">                    System.out.println(ok ? &quot;Training added to DB.&quot; : &quot;Failed to add training to DB.&quot;);</span>
+<span class="nc" id="L766">                } catch (SQLException sqe) {</span>
+<span class="nc" id="L767">                    System.out.println(&quot;Error adding training to DB: &quot; + sqe.getMessage());</span>
+<span class="nc" id="L768">                }</span>
+            }
+<span class="nc" id="L770">        } catch (Exception ex) {</span>
+<span class="nc" id="L771">            System.out.println(&quot;Failed to deserialize training: &quot; + ex.getMessage());</span>
+<span class="nc" id="L772">        }</span>
+<span class="nc" id="L773">    }</span>
+
+    private void serializeAllocation() {
+<span class="nc" id="L776">        String allocationId = readLine(&quot;Allocation ID to serialize&quot;);</span>
+<span class="nc" id="L777">        Allocation a = allocationService.getAllocationById(allocationId);</span>
+<span class="nc bnc" id="L778" title="All 2 branches missed.">        if (a == null) { System.out.println(&quot;Allocation not found: &quot; + allocationId); return; }</span>
+<span class="nc" id="L779">        String defaultPath = &quot;allocation_&quot; + allocationId + &quot;.ser&quot;;</span>
+<span class="nc" id="L780">        String path = readLine(&quot;Output file path (leave empty for '&quot; + defaultPath + &quot;')&quot;);</span>
+<span class="nc bnc" id="L781" title="All 2 branches missed.">        if (path.isBlank()) path = defaultPath;</span>
+        try {
+<span class="nc" id="L783">            Serialise.serializeAllocation(a, path);</span>
+<span class="nc" id="L784">            System.out.println(&quot;Allocation serialized to: &quot; + path);</span>
+<span class="nc" id="L785">        } catch (Exception ex) {</span>
+<span class="nc" id="L786">            System.out.println(&quot;Failed to serialize allocation: &quot; + ex.getMessage());</span>
+<span class="nc" id="L787">        }</span>
+<span class="nc" id="L788">    }</span>
+
+    private void deserializeAllocation() {
+<span class="nc" id="L791">        String path = readLine(&quot;Path to serialized allocation file&quot;);</span>
+<span class="nc bnc" id="L792" title="All 2 branches missed.">        if (path.isBlank()) { System.out.println(&quot;Path cannot be empty&quot;); return; }</span>
+        try {
+<span class="nc" id="L794">            Allocation a = Serialise.deserializeAllocation(path);</span>
+<span class="nc bnc" id="L795" title="All 2 branches missed.">            if (a == null) { System.out.println(&quot;No allocation read from file&quot;); return; }</span>
+<span class="nc" id="L796">            System.out.println(&quot;Deserialized allocation: &quot; + a);</span>
+<span class="nc" id="L797">            String add = readLine(&quot;Add this allocation to DB? (y/N)&quot;);</span>
+<span class="nc bnc" id="L798" title="All 4 branches missed.">            if (add.equalsIgnoreCase(&quot;y&quot;) || add.equalsIgnoreCase(&quot;yes&quot;)) {</span>
+                // map Allocation -&gt; AllocationInput
+<span class="nc bnc" id="L800" title="All 2 branches missed.">                String trainingId = a.getTraining() != null ? a.getTraining().getId() : &quot;&quot;;</span>
+<span class="nc bnc" id="L801" title="All 2 branches missed.">                String employeeId = a.getEmployee() != null ? a.getEmployee().getId() : &quot;&quot;;</span>
+<span class="nc" id="L802">                AllocationInput ai = new AllocationInput(</span>
+<span class="nc" id="L803">                        a.getId(),</span>
+                        trainingId,
+                        employeeId,
+<span class="nc" id="L806">                        a.getStatus(),</span>
+<span class="nc" id="L807">                        a.getScore(),</span>
+<span class="nc" id="L808">                        a.getRemark()</span>
+                );
+<span class="nc" id="L810">                boolean ok = allocationService.createAllocation(ai);</span>
+<span class="nc bnc" id="L811" title="All 2 branches missed.">                System.out.println(ok ? &quot;Allocation added to DB.&quot; : &quot;Failed to add allocation to DB.&quot;);</span>
+            }
+<span class="nc" id="L813">        } catch (Exception ex) {</span>
+<span class="nc" id="L814">            System.out.println(&quot;Failed to deserialize allocation: &quot; + ex.getMessage());</span>
+<span class="nc" id="L815">        }</span>
+<span class="nc" id="L816">    }</span>
+
+    // Helpers
+    private List&lt;Skill&gt; parseSkillIds(String csv) {
+<span class="nc bnc" id="L820" title="All 4 branches missed.">        if (csv == null || csv.isBlank()) return new ArrayList&lt;&gt;();</span>
+<span class="nc" id="L821">        return Arrays.stream(csv.split(&quot;,&quot;))</span>
+<span class="nc" id="L822">                .map(String::trim)</span>
+<span class="nc bnc" id="L823" title="All 2 branches missed.">                .filter(s -&gt; !s.isEmpty())</span>
+<span class="nc" id="L824">                .map(id -&gt; {</span>
+<span class="nc" id="L825">                    Skill sk = new Skill();</span>
+<span class="nc" id="L826">                    sk.setId(id);</span>
+<span class="nc" id="L827">                    return sk;</span>
+                })
+<span class="nc" id="L829">                .collect(Collectors.toList());</span>
+    }
+
+    private String readLine(String prompt) {
+<span class="nc" id="L833">        System.out.print(prompt + &quot;: &quot;);</span>
+<span class="nc" id="L834">        String line = sc.nextLine();</span>
+<span class="nc bnc" id="L835" title="All 2 branches missed.">        return line == null ? &quot;&quot; : line;</span>
+    }
+
+    private int readInt(String prompt) {
+        while (true) {
+<span class="nc" id="L840">            String l = readLine(prompt);</span>
+            try {
+<span class="nc" id="L842">                return Integer.parseInt(l.trim());</span>
+<span class="nc" id="L843">            } catch (NumberFormatException e) {</span>
+<span class="nc" id="L844">                System.out.println(&quot;Please enter a valid integer.&quot;);</span>
+            }
+<span class="nc" id="L846">        }</span>
+    }
+
+    private LocalDate readDate(String prompt) {
+        while (true) {
+<span class="nc" id="L851">            String l = readLine(prompt);</span>
+            try {
+<span class="nc" id="L853">                return LocalDate.parse(l.trim());</span>
+<span class="nc" id="L854">            } catch (DateTimeParseException e) {</span>
+<span class="nc" id="L855">                System.out.println(&quot;Please enter date in YYYY-MM-DD format.&quot;);</span>
+            }
+<span class="nc" id="L857">        }</span>
+    }
+
+    private LocalDate readDateOrDefault(String prompt, LocalDate def) {
+<span class="nc" id="L861">        String l = readLine(prompt + &quot; (leave empty to keep)&quot;);</span>
+<span class="nc bnc" id="L862" title="All 4 branches missed.">        if (l == null || l.isBlank()) return def;</span>
+        try {
+<span class="nc" id="L864">            return LocalDate.parse(l.trim());</span>
+<span class="nc" id="L865">        } catch (DateTimeParseException e) {</span>
+<span class="nc" id="L866">            System.out.println(&quot;Invalid date; keeping existing value.&quot;);</span>
+<span class="nc" id="L867">            return def;</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

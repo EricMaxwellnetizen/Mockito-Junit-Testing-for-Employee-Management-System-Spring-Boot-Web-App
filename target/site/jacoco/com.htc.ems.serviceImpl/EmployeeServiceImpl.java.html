@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>EmployeeServiceImpl.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Finalementems</a> &gt; <a href="index.source.html" class="el_package">com.htc.ems.serviceImpl</a> &gt; <span class="el_source">EmployeeServiceImpl.java</span></div><h1>EmployeeServiceImpl.java</h1><pre class="source lang-java linenums">package com.htc.ems.serviceImpl;
+
+import java.util.List;
+import java.util.logging.Logger;
+
+import com.htc.ems.dao.Employeedao;
+import com.htc.ems.daoimplementation.EmployeeDaoImpl;
+import com.htc.ems.exceptions.EmployeeNotFoundException;
+import com.htc.ems.model.Employee;
+import com.htc.ems.service.EmployeeService;
+
+public class EmployeeServiceImpl implements EmployeeService{
+	
+<span class="fc" id="L14">	private static final Logger log = Logger.getLogger(EmployeeServiceImpl.class.getName());	</span>
+<span class="fc" id="L15">Employeedao empDao=new EmployeeDaoImpl();</span>
+
+	public EmployeeServiceImpl() {
+<span class="fc" id="L18">	super();</span>
+<span class="fc" id="L19">}</span>
+	public EmployeeServiceImpl(Employeedao empDao) {
+<span class="fc" id="L21">		super();</span>
+<span class="fc" id="L22">		this.empDao = empDao;</span>
+<span class="fc" id="L23">	}</span>
+	
+	@Override
+	public List&lt;Employee&gt; getAllEmployee() {
+<span class="pc bpc" id="L27" title="1 of 2 branches missed.">		if(empDao.fetchAllEmployee().isEmpty())</span>
+<span class="nc" id="L28">			return null;</span>
+<span class="fc" id="L29">		return empDao.fetchAllEmployee();</span>
+	}
+	
+@Override	
+public Employee getEmpById(String empId)
+{
+	try {
+<span class="fc" id="L36">		return empDao.fetchEmpById(empId);</span>
+<span class="fc" id="L37">	} catch (EmployeeNotFoundException e) {</span>
+		// TODO Auto-generated catch block
+<span class="fc" id="L39">		log.info(e.getMessage());</span>
+	}
+<span class="fc" id="L41">	return null;</span>
+}
+
+@Override
+public boolean addEmployee(Employee employee) {
+<span class="fc" id="L46">	return empDao.addEmployee(employee);</span>
+}
+
+@Override
+public boolean removeEmployee(String id) {
+	try {
+<span class="fc" id="L52">		return empDao.removeEmployee(id);</span>
+<span class="nc" id="L53">	} catch (EmployeeNotFoundException e) {</span>
+		// TODO Auto-generated catch block
+<span class="nc" id="L55">		e.printStackTrace();</span>
+	}
+<span class="nc" id="L57">	return false;</span>
+}
+
+@Override
+public boolean updateEmployee(Employee employee) {
+	try {
+<span class="fc" id="L63">		return empDao.updateEmployee(employee);</span>
+<span class="fc" id="L64">	} catch (EmployeeNotFoundException e) {</span>
+		// TODO Auto-generated catch block
+<span class="fc" id="L66">		e.printStackTrace();</span>
+	}
+<span class="fc" id="L68">	return false;</span>
+}
+
+
+
+
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

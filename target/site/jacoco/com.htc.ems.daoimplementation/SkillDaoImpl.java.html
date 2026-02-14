@@ -1,0 +1,277 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SkillDaoImpl.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Finalementems</a> &gt; <a href="index.source.html" class="el_package">com.htc.ems.daoimplementation</a> &gt; <span class="el_source">SkillDaoImpl.java</span></div><h1>SkillDaoImpl.java</h1><pre class="source lang-java linenums">package com.htc.ems.daoimplementation;
+
+import java.io.FileInputStream;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
+import org.apache.poi.ss.usermodel.Cell;
+import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.ss.usermodel.Workbook;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+
+import com.htc.ems.dao.Skilldao;
+import com.htc.ems.exceptions.EmployeeNotFoundException;
+import com.htc.ems.exceptions.SkillNotFoundException;
+import com.htc.ems.model.Employee;
+import com.htc.ems.model.Skill;
+import com.htc.ems.util.DBConstants;
+import com.htc.ems.util.DButil;
+
+
+<span class="fc" id="L27">public class SkillDaoImpl implements Skilldao{</span>
+<span class="fc" id="L28">      private static final Logger log = Logger.getLogger(SkillDaoImpl.class.getName());</span>
+      
+      public List&lt;Skill&gt; fetchAllSkill() {
+<span class="nc" id="L31">         List&lt;Skill&gt; skills = new ArrayList();</span>
+<span class="nc" id="L32">            Connection con = null;</span>
+<span class="nc" id="L33">            PreparedStatement ps = null;</span>
+<span class="nc" id="L34">            ResultSet rs = null;</span>
+            try {
+<span class="nc" id="L36">                con = DButil.getConnection();</span>
+<span class="nc" id="L37">                ps = con.prepareStatement(DBConstants.GETALLSKILLSQUERY);</span>
+<span class="nc" id="L38">                rs = ps.executeQuery();</span>
+
+<span class="nc bnc" id="L40" title="All 2 branches missed.">                while (rs.next()) {</span>
+<span class="nc" id="L41">                    Skill skill=new Skill(</span>
+                        
+<span class="nc" id="L43">                        rs.getString(&quot;skill_id&quot;),</span>
+<span class="nc" id="L44">                        rs.getString(&quot;description&quot;)</span>
+                       
+                    );
+<span class="nc" id="L47">                    skills.add(skill);</span>
+<span class="nc" id="L48">                    log.info(&quot;Skill id: &quot; + skill.getId() +</span>
+<span class="nc" id="L49">                             &quot;, Description: &quot; + skill.getDescription() );</span>
+<span class="nc" id="L50">                }</span>
+
+<span class="nc" id="L52">            } catch (Exception e) {</span>
+<span class="nc" id="L53">                log.info(&quot;Error fetching all users: &quot; + e.getMessage());</span>
+            } finally {
+<span class="nc bnc" id="L55" title="All 2 branches missed.">                try { if (rs != null) rs.close(); } catch (Exception e) {log.info(e.getMessage());}</span>
+<span class="nc bnc" id="L56" title="All 2 branches missed.">                try { if (ps != null) ps.close(); } catch (Exception e) {log.info(e.getMessage());}</span>
+<span class="nc bnc" id="L57" title="All 2 branches missed.">                try { if (con != null) con.close(); } catch (Exception e) {log.info(e.getMessage());}</span>
+            }
+
+<span class="nc" id="L60">            return skills;</span>
+        }
+            
+
+
+    public Skill fetchSkillById(String id) throws SkillNotFoundException {
+<span class="nc" id="L66">        Connection con = null;</span>
+<span class="nc" id="L67">        PreparedStatement ps = null;</span>
+<span class="nc" id="L68">        ResultSet rs = null;</span>
+<span class="nc" id="L69">        Skill skill = null;</span>
+       
+        try {
+<span class="nc" id="L72">            con = DButil.getConnection();</span>
+<span class="nc" id="L73">            ps = con.prepareStatement(DBConstants.GET_SKILL_BYID);</span>
+<span class="nc" id="L74">            ps.setString(1, id);</span>
+<span class="nc" id="L75">            rs = ps.executeQuery();</span>
+
+<span class="nc bnc" id="L77" title="All 2 branches missed.">            if (rs.next()) {</span>
+<span class="nc" id="L78">               skill=new Skill(</span>
+<span class="nc" id="L79">                        rs.getString(&quot;skill_id&quot;),</span>
+<span class="nc" id="L80">                        rs.getString(&quot;description&quot;)</span>
+                );
+               
+                
+            }
+
+<span class="nc" id="L86">        } catch (Exception e) {</span>
+<span class="nc" id="L87">            log.info(&quot;Error fetching skill by ID: &quot; + e.getMessage());</span>
+        } finally {
+<span class="nc bnc" id="L89" title="All 2 branches missed.">            try { if (rs != null) rs.close(); } catch (Exception e) {log.info(e.getMessage());}</span>
+<span class="nc bnc" id="L90" title="All 2 branches missed.">            try { if (ps != null) ps.close(); } catch (Exception e) {log.info(e.getMessage());}</span>
+<span class="nc bnc" id="L91" title="All 2 branches missed.">            try { if (con != null) con.close(); } catch (Exception e) {log.info(e.getMessage());}</span>
+        }
+<span class="nc" id="L93">        return skill;</span>
+        }
+    
+
+    
+    public boolean addSkill(Skill skill) {
+<span class="nc" id="L99">        Connection con = null;</span>
+<span class="nc" id="L100">        PreparedStatement ps = null;</span>
+        try {
+<span class="nc" id="L102">            con = DButil.getConnection();</span>
+<span class="nc" id="L103">            ps = con.prepareStatement(DBConstants.CREATESKILLPQUERY);</span>
+
+<span class="nc" id="L105">            ps.setString(1, skill.getId());</span>
+<span class="nc" id="L106">            ps.setString(2, skill.getDescription());</span>
+            
+
+<span class="nc" id="L109">            int rows = ps.executeUpdate();</span>
+<span class="nc bnc" id="L110" title="All 2 branches missed.">            if (rows &gt; 0) {</span>
+<span class="nc" id="L111">                log.info(&quot;Skill added: &quot; + skill.getId());</span>
+<span class="nc" id="L112">                return true;</span>
+            } else {
+<span class="nc" id="L114">                log.info(&quot;Failed to add skill: &quot; + skill.getDescription());</span>
+            }
+
+<span class="nc" id="L117">        } catch (Exception e) {</span>
+<span class="nc" id="L118">            log.info(&quot;Error adding skill: &quot; + e.getMessage());</span>
+        } finally {
+<span class="nc bnc" id="L120" title="All 2 branches missed.">            try { if (ps != null) ps.close(); } catch (Exception e) {log.info(e.getMessage());}</span>
+<span class="nc bnc" id="L121" title="All 2 branches missed.">            try { if (con != null) con.close(); } catch (Exception e) {log.info(e.getMessage());}</span>
+        }
+<span class="nc" id="L123">        return false;</span>
+    
+    }
+
+    public boolean removeSkill(String id) throws SkillNotFoundException {
+        
+<span class="nc" id="L129">        Connection con = null;</span>
+<span class="nc" id="L130">        PreparedStatement ps = null;</span>
+        try {
+<span class="nc" id="L132">            con = DButil.getConnection();</span>
+<span class="nc" id="L133">            ps = con.prepareStatement(DBConstants.DELETESKILLQUERY);</span>
+
+<span class="nc" id="L135">            ps.setString(1, id);</span>
+<span class="nc" id="L136">            int rows = ps.executeUpdate();</span>
+<span class="nc bnc" id="L137" title="All 2 branches missed.">            if (rows &gt; 0) {</span>
+<span class="nc" id="L138">                log.info(&quot;Skill deleted &quot; + id);</span>
+<span class="nc" id="L139">                return true;</span>
+            } else {
+<span class="nc" id="L141">                log.info(&quot;Failed to delete skill with ID: &quot; + id);</span>
+            }
+
+<span class="nc" id="L144">        } catch (Exception e) {</span>
+<span class="nc" id="L145">            log.info(&quot;Error deleting skill: &quot; + e.getMessage());</span>
+        } finally {
+<span class="nc bnc" id="L147" title="All 2 branches missed.">            try { if (ps != null) ps.close(); } catch (Exception e) {log.info(e.getMessage());}</span>
+<span class="nc bnc" id="L148" title="All 2 branches missed.">            try { if (con != null) con.close(); } catch (Exception e) {log.info(e.getMessage());}</span>
+        }
+<span class="nc" id="L150">        return false;</span>
+    }
+    
+
+    public boolean updateSkill(Skill skill) throws SkillNotFoundException {
+<span class="nc" id="L155">         Connection con = null;</span>
+<span class="nc" id="L156">            PreparedStatement ps = null;</span>
+            try {
+<span class="nc" id="L158">                con = DButil.getConnection();</span>
+<span class="nc" id="L159">                ps = con.prepareStatement(DBConstants.UPDATESKILLQUERY);</span>
+
+                // Updated parameter order: description then id (matches SQL)
+<span class="nc" id="L162">                ps.setString(1, skill.getDescription());</span>
+<span class="nc" id="L163">                ps.setString(2, skill.getId());</span>
+                
+
+<span class="nc" id="L166">                int rows = ps.executeUpdate();</span>
+<span class="nc bnc" id="L167" title="All 2 branches missed.">                if (rows &gt; 0) {</span>
+<span class="nc" id="L168">                    log.info(&quot;skil  updated: &quot; + skill.getId());</span>
+<span class="nc" id="L169">                    return true;</span>
+                } else {
+<span class="nc" id="L171">                    log.info(&quot;Failed to updateskill: &quot; + skill.getDescription());</span>
+                }
+
+<span class="nc" id="L174">            } catch (Exception e) {</span>
+<span class="nc" id="L175">                log.info(&quot;Error updating skill  &quot; + e.getMessage());</span>
+            } finally {
+<span class="nc bnc" id="L177" title="All 2 branches missed.">                try { if (ps != null) ps.close(); } catch (Exception e) {log.info(e.getMessage());}</span>
+<span class="nc bnc" id="L178" title="All 2 branches missed.">                try { if (con != null) con.close(); } catch (Exception e) {log.info(e.getMessage());}</span>
+            }
+<span class="nc" id="L180">            return false;</span>
+            
+        }
+
+    @Override
+    public boolean addSkillToEmployee(String empId, String skillId)  throws EmployeeNotFoundException{
+<span class="nc" id="L186">        try (Connection con = DButil.getConnection();</span>
+<span class="nc" id="L187">             PreparedStatement ps = con.prepareStatement(</span>
+                 &quot;INSERT INTO emp_skill(skill_id, emp_id) VALUES (?, ?)&quot;) ) {
+<span class="nc" id="L189">            ps.setString(1, skillId);</span>
+<span class="nc" id="L190">            ps.setString(2, empId);</span>
+<span class="nc bnc" id="L191" title="All 2 branches missed.">            if(ps.executeUpdate() &gt;0) {</span>
+<span class="nc" id="L192">                return true;</span>
+            }
+
+<span class="nc bnc" id="L195" title="All 4 branches missed.">        } catch (Exception e) {</span>
+<span class="nc" id="L196">            log.info(e.getMessage());</span>
+<span class="nc" id="L197">        }</span>
+<span class="nc" id="L198">    return false;</span>
+    }
+
+    @Override
+    public boolean removeSkillsByEmployeeId(String empId)  throws EmployeeNotFoundException {
+<span class="nc" id="L203">        try (Connection con = DButil.getConnection();</span>
+<span class="nc" id="L204">             PreparedStatement ps = con.prepareStatement(</span>
+                 &quot;DELETE FROM emp_skill WHERE emp_id = ?&quot;) ) {
+<span class="nc" id="L206">            ps.setString(1, empId);</span>
+<span class="nc bnc" id="L207" title="All 2 branches missed.">            if(ps.executeUpdate() &gt;0) return true;</span>
+<span class="nc bnc" id="L208" title="All 4 branches missed.">        } catch (Exception e) {</span>
+<span class="nc" id="L209">            log.info(e.getMessage());</span>
+<span class="nc" id="L210">        }</span>
+<span class="nc" id="L211">    return false;</span>
+    }
+
+    public boolean loadSkillsFromExcelToDB() {
+
+        // Use try-with-resources for DB and workbook
+<span class="nc" id="L217">        try (Connection con = DButil.getConnection();</span>
+<span class="nc" id="L218">             PreparedStatement pst = con.prepareStatement(DBConstants.CREATESKILLPQUERY);</span>
+<span class="nc" id="L219">             FileInputStream fis = new FileInputStream(&quot;Skills.xlsx&quot;);</span>
+<span class="nc" id="L220">             Workbook workbook = new XSSFWorkbook(fis))</span>
+        {
+<span class="nc" id="L222">            Sheet sheet = workbook.getSheetAt(0);</span>
+
+<span class="nc bnc" id="L224" title="All 2 branches missed.">            for (int i = 1; i &lt;= sheet.getLastRowNum(); i++) {</span>
+
+<span class="nc" id="L226">                Row row = sheet.getRow(i);</span>
+<span class="nc bnc" id="L227" title="All 2 branches missed.">                if (row == null) continue;</span>
+
+<span class="nc" id="L229">                String id = getCellValue(row.getCell(0));</span>
+<span class="nc" id="L230">                String description = getCellValue(row.getCell(1));</span>
+
+                // Skip if row is empty
+<span class="nc bnc" id="L233" title="All 4 branches missed.">                if (id.isEmpty() &amp;&amp; description.isEmpty()) continue;</span>
+
+<span class="nc" id="L235">                pst.setString(1, id);</span>
+<span class="nc" id="L236">                pst.setString(2, description);</span>
+<span class="nc" id="L237">                pst.addBatch();</span>
+            }
+
+<span class="nc" id="L240">            int[] results = pst.executeBatch();</span>
+<span class="nc bnc" id="L241" title="All 2 branches missed.">            for (int r : results) {</span>
+<span class="nc bnc" id="L242" title="All 2 branches missed.">                if (r == 0) {</span>
+                    // one of the inserts failed
+<span class="nc" id="L244">                    return false;</span>
+                }
+            }
+
+<span class="nc" id="L248">            log.info(&quot;Skill data successfully loaded from Excel to DB&quot;);</span>
+<span class="nc" id="L249">            return true;</span>
+
+<span class="nc bnc" id="L251" title="All 4 branches missed.">        } catch (Exception e) {</span>
+<span class="nc" id="L252">            log.info(e.getMessage());</span>
+        }
+        
+<span class="nc" id="L255">        return false;</span>
+    }
+
+    // Helper method to avoid NullPointerException
+    private String getCellValue(Cell cell) {
+<span class="nc bnc" id="L260" title="All 2 branches missed.">        if (cell == null) return &quot;&quot;;</span>
+
+<span class="nc bnc" id="L262" title="All 5 branches missed.">        switch (cell.getCellType()) {</span>
+<span class="nc" id="L263">            case STRING: return cell.getStringCellValue().trim();</span>
+<span class="nc" id="L264">            case NUMERIC: return String.valueOf((long)cell.getNumericCellValue());</span>
+<span class="nc" id="L265">            case BOOLEAN: return String.valueOf(cell.getBooleanCellValue());</span>
+            case FORMULA:
+                try {
+<span class="nc" id="L268">                    return cell.getStringCellValue().trim();</span>
+<span class="nc" id="L269">                } catch (Exception ex) {</span>
+<span class="nc" id="L270">                    return &quot;&quot;;</span>
+                }
+<span class="nc" id="L272">            default: return &quot;&quot;;</span>
+        }
+    }
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

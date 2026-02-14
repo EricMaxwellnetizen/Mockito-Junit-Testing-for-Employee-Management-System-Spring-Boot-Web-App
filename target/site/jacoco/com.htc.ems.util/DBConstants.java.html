@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>DBConstants.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Finalementems</a> &gt; <a href="index.source.html" class="el_package">com.htc.ems.util</a> &gt; <span class="el_source">DBConstants.java</span></div><h1>DBConstants.java</h1><pre class="source lang-java linenums">package com.htc.ems.util;
+
+public class DBConstants {
+	// Employee
+public static final String CREATEEMPQUERY = &quot;INSERT INTO employee_emp (emp_id, emp_name, emp_doj, emp_designation, emp_department) VALUES (?, ?, ?, ?, ?)&quot;;
+public static final String UPDATEEMPQUERY = &quot;UPDATE employee_emp SET emp_name = ?, emp_doj = ?, emp_designation = ?, emp_department = ? WHERE emp_id = ?&quot;;
+public static final String DELETEQUERY = &quot;DELETE FROM employee_emp WHERE emp_id = ?&quot;;
+public static final String GETALLEMPSQUERY = &quot;SELECT * FROM employee_emp&quot;;
+public static final String GET_EMP_ID =&quot;SELECT * FROM employee_emp WHERE emp_id = ?&quot;;
+
+// Skill
+public static final String CREATESKILLPQUERY = &quot;INSERT INTO skills_emp (skill_id, description) VALUES (?, ?)&quot;;
+public static final String UPDATESKILLQUERY = &quot;UPDATE skills_emp SET description = ? WHERE skill_id = ?&quot;;
+public static final String DELETESKILLQUERY = &quot;DELETE FROM skills_emp WHERE skill_id = ?&quot;;
+public static final String GETALLSKILLSQUERY = &quot;SELECT * FROM skills_emp&quot;;
+public static final String GET_SKILL_BYID=&quot;SELECT skill_id, description FROM skills_emp where skill_id =? &quot;;
+
+// Training
+public static final String CREATETRAININGQUERY = &quot;INSERT INTO training_emp(training_id,description,start_date,end_date,requestor_id,trainer,skill) VALUES (?,?,?,?,?,?,?)&quot;;
+public static final String UPDATETRAININGQUERY = &quot;UPDATE training_emp SET description = ?, start_date = ?, end_date = ?, requestor_id = ?, trainer = ?, skill = ? WHERE training_id = ?&quot;;
+public static final String DELETETRAININGQUERY = &quot;DELETE FROM training_emp WHERE training_id = ?&quot;;
+public static final String GETALLTRAININGSQUERY = &quot;SELECT * FROM training_emp&quot;;
+public static final String GET_TRAINING_BY_ID =&quot;SELECT * FROM training_emp WHERE training_id=?&quot;;
+// Allocation
+public static final String CREATEALLOCATIONQUERY = &quot;INSERT INTO allocation_emp(allocation_id,training,employee,status,score,remark) VALUES (?,?,?,?,?,?)&quot;;
+public static final String UPDATEALLOCATIONQUERY = &quot;UPDATE allocation_emp SET training=?,employee=?,status=?,score=?,remark=? WHERE allocation_id=? &quot;;
+public static final String DELETEALLOCATIONQUERY = &quot;DELETE FROM allocation_emp WHERE  allocation_id=?&quot;;
+public static final String GETALLALLOCATIONSQUERY = &quot;SELECT * FROM allocation_emp&quot;;
+public static final String GET_AllOCATION_BY_ID =&quot;SELECT * FROM allocation_emp WHERE allocation_id=?&quot;;
+public static final String GET_ALLOCATIONS_WITH_EMPLOYEE = &quot;SELECT a.training_id, a.score, e.id, e.name, e.doj, e.designation, e.department FROM allocation_emp a JOIN employee_emp e ON a.employee_id = e.id&quot;;
+
+//EMPLOYEE_SKILL
+public static final String INSERT_EMP_SKILL =&quot;INSERT INTO EMP_SKILL(skill_id, emp_id) VALUES (?,?)&quot;;
+public static final String  GET_ALl_EMP_SKILL =&quot;SELECT * FROM EMP_SKILL&quot;;
+public static final String GET_EMP_SKILL_BY_ID =&quot;SELECT * FROM EMP_SKILL WHERE emp_id=?&quot;;
+public static final String UPDATE_EMP_SKILL =&quot;UPDATE EMP_SKILL SET skill_id WHERE emp_id=? &quot;;
+public static final String DELETE_EMP_SKILL =&quot;DELETE FROM EMP_SKILL WHERE  skill_id=?&quot;;
+
+public static final String Get_Skills_from_SkillTable_by_empId = 
+&quot; select * from skills_emp where skill_id in (select skill_id from EMP_SKILL WHERE emp_id = ?)&quot;;
+
+
+
+
+<span class="nc" id="L45">private DBConstants() {</span>
+<span class="nc" id="L46">	throw new AssertionError(&quot;This is a Constants class and shouldn't be instantiated !! &quot;);</span>
+    } 
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SkillServiceImpl.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Finalementems</a> &gt; <a href="index.source.html" class="el_package">com.htc.ems.serviceImpl</a> &gt; <span class="el_source">SkillServiceImpl.java</span></div><h1>SkillServiceImpl.java</h1><pre class="source lang-java linenums">package com.htc.ems.serviceImpl;
+
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileNotFoundException;
+import java.io.IOException;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.logging.Logger;
+
+import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.ss.usermodel.Workbook;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+
+import com.htc.ems.dao.Skilldao;
+import com.htc.ems.daoimplementation.SkillDaoImpl;
+import com.htc.ems.exceptions.EmployeeNotFoundException;
+import com.htc.ems.exceptions.SkillNotFoundException;
+import com.htc.ems.model.Skill;
+import com.htc.ems.service.SkillService;
+
+public class SkillServiceImpl implements SkillService {
+    
+<span class="fc" id="L27">    private static final Logger log = Logger.getLogger(SkillServiceImpl.class.getName());</span>
+<span class="fc" id="L28">    Skilldao skillDao = new SkillDaoImpl();</span>
+    
+    public SkillServiceImpl(Skilldao skillDao) {
+<span class="fc" id="L31">        super();</span>
+<span class="fc" id="L32">        this.skillDao = skillDao;</span>
+<span class="fc" id="L33">    }</span>
+
+    public SkillServiceImpl() {
+<span class="fc" id="L36">        super();</span>
+        // TODO Auto-generated constructor stub
+<span class="fc" id="L38">    }</span>
+
+    @Override
+    public boolean createSkill(Skill skill) throws SQLException {
+        // TODO Auto-generated method stub
+<span class="fc" id="L43">        return skillDao.addSkill(skill);</span>
+    }
+
+    @Override
+    public boolean updateSkill(Skill skill) throws SQLException {
+        // TODO Auto-generated method stub
+        try {
+<span class="fc" id="L50">            return skillDao.updateSkill(skill);</span>
+<span class="fc" id="L51">        } catch (SkillNotFoundException e) {</span>
+            // TODO Auto-generated catch block
+<span class="fc" id="L53">            log.info(e.getMessage());</span>
+        }
+<span class="fc" id="L55">        return false;</span>
+    }
+
+    @Override
+    public boolean removeSkill(String id) throws SQLException {
+        // TODO Auto-generated method stub
+        try {
+<span class="fc" id="L62">            return skillDao.removeSkill(id);</span>
+<span class="fc" id="L63">        } catch (SkillNotFoundException e) {</span>
+            // TODO Auto-generated catch block
+<span class="fc" id="L65">            log.info(e.getMessage());</span>
+        }
+<span class="fc" id="L67">        return false;</span>
+    }
+
+    @Override
+    public List&lt;Skill&gt; getAllSkills() throws SQLException {
+        // TODO Auto-generated method stub
+<span class="fc" id="L73">        return skillDao.fetchAllSkill();</span>
+    }
+
+    @Override
+    public Skill getskillById(String skillId) throws SQLException {
+    
+        try {
+<span class="fc" id="L80">            return skillDao.fetchSkillById(skillId);</span>
+<span class="fc" id="L81">        } catch (SkillNotFoundException e) {</span>
+            // TODO Auto-generated catch block
+<span class="fc" id="L83">            log.info(e.getMessage());</span>
+        }
+<span class="fc" id="L85">        return null;</span>
+    }
+    
+@Override
+public boolean addSkillToEmployee(String empId, String skillId) {
+    try {
+<span class="fc" id="L91">        return skillDao.addSkillToEmployee(empId, skillId);</span>
+<span class="fc" id="L92">    } catch (EmployeeNotFoundException e) {</span>
+        // TODO Auto-generated catch block
+<span class="fc" id="L94">        log.info(e.getMessage());</span>
+    }
+<span class="fc" id="L96">    return false;</span>
+}
+
+@Override
+public boolean removeSkillsByEmployeeId(String empId)  {
+    try {
+<span class="fc" id="L102">        return skillDao.removeSkillsByEmployeeId(empId);</span>
+<span class="fc" id="L103">    } catch (EmployeeNotFoundException e) {</span>
+        // TODO Auto-generated catch block
+<span class="fc" id="L105">        log.info(e.getMessage());</span>
+    }
+<span class="fc" id="L107">    return false;</span>
+    
+}
+
+@Override
+public boolean loadSkillsFromExcelToDB() {
+<span class="fc" id="L113">    return skillDao.loadSkillsFromExcelToDB();</span>
+    
+}
+
+    
+
+    
+
+
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

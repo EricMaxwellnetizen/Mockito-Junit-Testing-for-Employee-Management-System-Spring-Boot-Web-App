@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>StreamImpl.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Finalementems</a> &gt; <a href="index.source.html" class="el_package">com.htc.ems.serviceImpl</a> &gt; <span class="el_source">StreamImpl.java</span></div><h1>StreamImpl.java</h1><pre class="source lang-java linenums">package com.htc.ems.serviceImpl;
+
+import java.time.Month;
+import java.util.Comparator;
+import java.util.List;
+import java.util.stream.Collectors;
+
+import com.htc.ems.daoimplementation.AllocationDaoImpl;
+import com.htc.ems.daoimplementation.EmployeeDaoImpl;
+import com.htc.ems.daoimplementation.TrainingDaoImpl;
+import com.htc.ems.model.Allocation;
+import com.htc.ems.model.Employee;
+import com.htc.ems.model.Training;
+import com.htc.ems.service.AllocationService;
+import com.htc.ems.service.EmployeeService;
+import com.htc.ems.service.StreamService;
+import com.htc.ems.service.TrainingService;
+
+public class StreamImpl implements StreamService {
+<span class="pc" id="L20"> EmployeeService employee = new EmployeeServiceImpl();</span>
+<span class="pc" id="L21">     TrainingService training = new TrainingServiceImpl();</span>
+<span class="pc" id="L22">    AllocationService allocation = new AllocationServiceImpl();</span>
+
+	// I. Get all employees by training ID
+    
+   /*public List&lt;Employee&gt; getEmployeesByTraining(String trainingId) {
+        return allocationDAO.getAllAllocations()
+                .stream()
+              .filter(a -&gt; a.getTraining().equals(trainingId))
+                .map(Allocation::getEmployee)
+                .distinct()
+                .collect(Collectors.toList());
+    }*/
+
+    public StreamImpl(EmployeeService employee, TrainingService training, AllocationService allocation) {
+<span class="fc" id="L36">		super();</span>
+<span class="fc" id="L37">		this.employee = employee;</span>
+<span class="fc" id="L38">		this.training = training;</span>
+<span class="fc" id="L39">		this.allocation = allocation;</span>
+<span class="fc" id="L40">	}</span>
+
+	public StreamImpl() {
+<span class="nc" id="L43">		super();</span>
+<span class="nc" id="L44">	}</span>
+
+	// II. Find training details for given skill in February 2023
+    @Override
+    public List&lt;Training&gt; getTrainingBySkillInFeb(String skillId) {
+       /* return training.getAllTrainings()
+                .stream()
+                .filter(t -&gt; t.getSkill().getId().equals(skillId))
+                .filter(t -&gt; t.getStartdate().getMonth() == Month.FEBRUARY &amp;&amp; t.getStartdate().getYear() == 2023)
+                .collect(Collectors.toList());*/
+<span class="fc" id="L54">    	return training.getAllTrainings().stream()</span>
+<span class="fc" id="L55">    			.filter(t-&gt;t.getSkill().getId().equalsIgnoreCase(skillId)).</span>
+<span class="pc bpc" id="L56" title="1 of 4 branches missed.">    			filter(t-&gt;t.getStartdate().getMonth()==Month.FEBRUARY &amp;&amp; t.getStartdate().getYear()==2023)</span>
+<span class="fc" id="L57">    			.collect(Collectors.toList());</span>
+    }
+
+    // III. Get all score and status of given employee
+   
+    	
+    	/*return allocation.getAllAllocations()
+                .stream()
+                .filter(a -&gt; a.getEmployee().getId().equals(empId))
+                .collect(Collectors.toList());
+    }*/
+    	@Override
+    	public List&lt;Allocation&gt; getScoreAndStatusByEmployee(String empId) {
+<span class="fc" id="L70">    		System.out.println(allocation.getAllAllocations());</span>
+<span class="fc" id="L71">    	    return allocation.getAllAllocations()</span>
+<span class="fc" id="L72">    	            .stream()</span>
+<span class="fc bfc" id="L73" title="All 2 branches covered.">    	            .filter(a -&gt; a.getEmployee() != null </span>
+<span class="pc bpc" id="L74" title="1 of 2 branches missed.">    	                      &amp;&amp; a.getEmployee().getId() != null </span>
+<span class="fc bfc" id="L75" title="All 2 branches covered.">    	                      &amp;&amp; a.getEmployee().getId().trim().equalsIgnoreCase(empId.trim()))</span>
+<span class="fc" id="L76">    	            .collect(Collectors.toList());</span>
+    	}
+    
+    // IV. Get employees by training ID, sorted by score
+    @Override
+    public List&lt;Employee&gt; getEmployeesByTrainingSortedByScore(String trainingId) {
+<span class="fc" id="L82">        return allocation.getAllAllocations()</span>
+<span class="fc" id="L83">                .stream()</span>
+<span class="fc" id="L84">                .filter(a -&gt; a.getTraining().getId().equalsIgnoreCase(trainingId))</span>
+<span class="fc" id="L85">                .sorted(Comparator.comparingDouble(Allocation::getScore).reversed()) // descending order</span>
+<span class="fc" id="L86">                .map(Allocation::getEmployee)</span>
+<span class="fc" id="L87">                .collect(Collectors.toList());</span>
+    }
+
+    // V. Display trainings taken by given trainer
+    @Override
+    public List&lt;Training&gt; getTrainingsByTrainer(String trainerId) {
+<span class="fc" id="L93">        return training.getAllTrainings()</span>
+<span class="fc" id="L94">                .stream()</span>
+<span class="fc" id="L95">                .filter(t -&gt; t.getTrainer().getId().equalsIgnoreCase(trainerId))</span>
+<span class="fc" id="L96">                .collect(Collectors.toList());</span>
+    }
+
+	@Override
+	public List&lt;Employee&gt; getEmployeesByTraining(String trainingId) {
+<span class="fc" id="L101">		return allocation.getAllAllocations()</span>
+<span class="fc" id="L102">                .stream()</span>
+<span class="fc" id="L103">              .filter(a -&gt; a.getTraining().getId().equalsIgnoreCase(trainingId))</span>
+<span class="fc" id="L104">                .map(Allocation::getEmployee)</span>
+<span class="fc" id="L105">                .distinct()</span>
+<span class="fc" id="L106">                .collect(Collectors.toList());</span>
+	}
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

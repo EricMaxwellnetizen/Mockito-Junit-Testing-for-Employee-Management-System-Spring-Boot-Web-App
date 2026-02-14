@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: com.htc.ems.serviceImpl.AllocationServiceImplTest
+-------------------------------------------------------------------------------
+Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.997 s - in com.htc.ems.serviceImpl.AllocationServiceImplTest
